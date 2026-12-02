@@ -4,9 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Catat Order</title>
 
-  <!-- BAGIAN CSS (DESAIN & WARNA) -->
   <style>
-    /* 1. Mengatur font dan warna latar belakang halaman */
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       background-color: #f4f6f9;
@@ -15,26 +13,38 @@
       padding: 15px;
     }
 
-    /* 2. Membatasi lebar agar pas di layar HP maupun Laptop */
     .wadah {
       max-width: 480px;
       margin: 0 auto;
     }
 
-    /* 3. Membuat kotak putih (Card) dengan bayangan halus */
+    .header-atas {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    h2 {
+      margin: 0;
+      color: #ea580c;
+      font-size: 20px;
+    }
+
+    .tombol-admin {
+      width: auto;
+      background-color: #1e293b;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 20px;
+    }
+
     .kartu {
       background: white;
       padding: 20px;
       border-radius: 14px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
       margin-bottom: 18px;
-    }
-
-    h2 {
-      margin-top: 0;
-      color: #ea580c; /* Warna oranye hangat khas kuliner */
-      font-size: 20px;
-      text-align: center;
     }
 
     h3 {
@@ -45,7 +55,6 @@
       padding-bottom: 8px;
     }
 
-    /* 4. Mempercantik kotak input */
     label {
       display: block;
       font-size: 13px;
@@ -60,7 +69,7 @@
       border: 1.5px solid #cbd5e1;
       border-radius: 8px;
       font-size: 15px;
-      box-sizing: border-box; /* Agar lebar input tidak meluber keluar kartu */
+      box-sizing: border-box;
       margin-bottom: 12px;
     }
 
@@ -69,7 +78,6 @@
       border-color: #ea580c;
     }
 
-    /* 5. Grid 3 kolom untuk angka Total Produksi Dapur */
     .grid-total {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -96,7 +104,6 @@
       color: #ea580c;
     }
 
-    /* 6. Desain Tombol Simpan */
     button {
       width: 100%;
       background-color: #ea580c;
@@ -109,11 +116,14 @@
       cursor: pointer;
     }
 
-    button:active {
-      background-color: #c2410c;
+    .tombol-hapus {
+      width: auto;
+      background-color: #ef4444;
+      font-size: 12px;
+      padding: 5px 10px;
+      margin-top: 6px;
     }
 
-    /* 7. Desain Daftar Pembeli */
     ul {
       list-style: none;
       padding: 0;
@@ -128,16 +138,36 @@
       border-radius: 6px;
       font-size: 14px;
     }
+
+    /* Kotak sukses untuk pembeli */
+    .pesan-sukses {
+      display: none;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+      padding: 14px;
+      border-radius: 10px;
+      text-align: center;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .khusus-admin {
+      display: none;
+    }
   </style>
 </head>
 <body>
 
   <div class="wadah">
-    <h2>🥟 Rekap Order Bundling</h2>
+    <div class="header-atas">
+      <h2>🥟 Order Bundling</h2>
+      <button class="tombol-admin" id="btnMode" onclick="toggleAdmin()">🔒 Mode Admin</button>
+    </div>
 
-    <!-- KARTU 1: TOTAL PRODUKSI DAPUR -->
-    <div class="kartu">
-      <h3>🔥 Total Bikin (Dapur)</h3>
+    <!-- KARTU 1: KHUSUS ADMIN (TOTAL PRODUKSI DAPUR) -->
+    <div class="kartu khusus-admin" id="panelDapur">
+      <h3>🔥 Total Bikin (Dapur Admin)</h3>
       <div class="grid-total">
         <div class="kotak-angka">
           <span>Risol Ayam</span>
@@ -154,12 +184,12 @@
       </div>
     </div>
 
-    <!-- KARTU 2: FORM INPUT PESANAN -->
+    <!-- KARTU 2: FORM PESANAN (PEMBELI & ADMIN) -->
     <div class="kartu">
-      <h3>📝 Catat Pesanan Baru</h3>
+      <h3 id="judulForm">🛒 Form Pemesanan</h3>
       
       <label>Nama Pembeli</label>
-      <input type="text" id="nama" placeholder="Contoh: Budi">
+      <input type="text" id="nama" placeholder="Masukkan nama kamu...">
 
       <label>Risol Ayam</label>
       <input type="number" id="ayam" value="0" min="0">
@@ -170,49 +200,137 @@
       <label>Dimsum</label>
       <input type="number" id="dimsum" value="0" min="0">
 
-      <button onclick="tambahPesanan()">+ Simpan Pesanan</button>
+      <button onclick="simpanPesanan()">✅ Kirim Pesanan</button>
+
+      <!-- Notifikasi saat pembeli selesai pesan -->
+      <div class="pesan-sukses" id="notifSukses">
+        🎉 <b>Pesanan berhasil dicatat!</b><br>
+        Terima kasih sudah memesan.
+      </div>
     </div>
 
-    <!-- KARTU 3: DAFTAR PEMBELI -->
-    <div class="kartu">
-      <h3>📋 Daftar Pembeli</h3>
+    <!-- KARTU 3: KHUSUS ADMIN (DAFTAR PEMBELI) -->
+    <div class="kartu khusus-admin" id="panelDaftar">
+      <h3>📋 Daftar Pesanan Masuk</h3>
       <ul id="daftarPesanan"></ul>
     </div>
   </div>
 
-  <!-- BAGIAN JAVASCRIPT -->
   <script>
-    let sumAyam = 0;
-    let sumMayo = 0;
-    let sumDimsum = 0;
+    const PIN_ADMIN = "1234";
+    let isAdmin = false;
 
-    function tambahPesanan() {
-      let nama = document.getElementById("nama").value;
-      if (nama === "") {
-        alert("Nama pembeli diisi dulu ya!");
-        return;
+    // Ambil data pesanan dari memori browser (kalau kosong, buat array baru [])
+    let dataPesanan = JSON.parse(localStorage.getItem("daftarOrder")) || [];
+
+    // Jalankan tampilan awal saat web pertama kali dibuka
+    renderData();
+
+    function toggleAdmin() {
+      if (!isAdmin) {
+        let inputPin = prompt("Masukkan PIN Admin:");
+        if (inputPin === PIN_ADMIN) {
+          isAdmin = true;
+          aturTampilan();
+        } else if (inputPin !== null) {
+          alert("PIN salah!");
+        }
+      } else {
+        isAdmin = false;
+        aturTampilan();
       }
+    }
 
+    function aturTampilan() {
+      let elemenAdmin = document.querySelectorAll(".khusus-admin");
+      if (isAdmin) {
+        elemenAdmin.forEach(el => el.style.display = "block");
+        document.getElementById("btnMode").innerText = "🔓 Keluar Admin";
+        document.getElementById("judulForm").innerText = "📝 Input Pesanan (Admin)";
+        document.getElementById("notifSukses").style.display = "none";
+      } else {
+        elemenAdmin.forEach(el => el.style.display = "none");
+        document.getElementById("btnMode").innerText = "🔒 Mode Admin";
+        document.getElementById("judulForm").innerText = "🛒 Form Pemesanan";
+      }
+    }
+
+    function simpanPesanan() {
+      let nama = document.getElementById("nama").value.trim();
       let jmlAyam = Number(document.getElementById("ayam").value);
       let jmlMayo = Number(document.getElementById("mayo").value);
       let jmlDimsum = Number(document.getElementById("dimsum").value);
 
-      sumAyam = sumAyam + jmlAyam;
-      sumMayo = sumMayo + jmlMayo;
-      sumDimsum = sumDimsum + jmlDimsum;
+      if (nama === "") {
+        alert("Nama pembeli diisi dulu ya!");
+        return;
+      }
+      if (jmlAyam + jmlMayo + jmlDimsum === 0) {
+        alert("Pilih minimal 1 item dulu ya!");
+        return;
+      }
 
-      document.getElementById("totalAyam").innerText = sumAyam;
-      document.getElementById("totalMayo").innerText = sumMayo;
-      document.getElementById("totalDimsum").innerText = sumDimsum;
+      // 1. Masukkan pesanan baru ke dalam array dataPesanan
+      dataPesanan.push({
+        nama: nama,
+        ayam: jmlAyam,
+        mayo: jmlMayo,
+        dimsum: jmlDimsum
+      });
 
-      let listBaru = document.createElement("li");
-      listBaru.innerHTML = "<b>" + nama + "</b><br>Ayam: " + jmlAyam + " | Mayo: " + jmlMayo + " | Dimsum: " + jmlDimsum;
-      document.getElementById("daftarPesanan").appendChild(listBaru);
+      // 2. Simpan ke localStorage agar tidak hilang walau halaman di-refresh
+      localStorage.setItem("daftarOrder", JSON.stringify(dataPesanan));
 
+      // 3. Perbarui angka total & daftar di layar
+      renderData();
+
+      // 4. Reset form
       document.getElementById("nama").value = "";
       document.getElementById("ayam").value = 0;
       document.getElementById("mayo").value = 0;
       document.getElementById("dimsum").value = 0;
+
+      // 5. Jika mode pembeli, tampilkan pesan sukses hijau
+      if (!isAdmin) {
+        let notif = document.getElementById("notifSukses");
+        notif.style.display = "block";
+        setTimeout(() => { notif.style.display = "none"; }, 4000);
+      }
+    }
+
+    function hapusPesanan(index) {
+      if (confirm("Hapus pesanan ini?")) {
+        dataPesanan.splice(index, 1);
+        localStorage.setItem("daftarOrder", JSON.stringify(dataPesanan));
+        renderData();
+      }
+    }
+
+    function renderData() {
+      let sumAyam = 0;
+      let sumMayo = 0;
+      let sumDimsum = 0;
+      let wadahList = document.getElementById("daftarPesanan");
+      wadahList.innerHTML = "";
+
+      // Hitung ulang total dari semua data yang tersimpan
+      dataPesanan.forEach((item, index) => {
+        sumAyam += item.ayam;
+        sumMayo += item.mayo;
+        sumDimsum += item.dimsum;
+
+        let li = document.createElement("li");
+        li.innerHTML = `
+          <b>${item.nama}</b><br>
+          Ayam: ${item.ayam} | Mayo: ${item.mayo} | Dimsum: ${item.dimsum}<br>
+          <button class="tombol-hapus" onclick="hapusPesanan(${index})">Hapus</button>
+        `;
+        wadahList.appendChild(li);
+      });
+
+      document.getElementById("totalAyam").innerText = sumAyam;
+      document.getElementById("totalMayo").innerText = sumMayo;
+      document.getElementById("totalDimsum").innerText = sumDimsum;
     }
   </script>
 
