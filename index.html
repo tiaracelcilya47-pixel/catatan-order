@@ -80,7 +80,6 @@
       border-color: #ea580c;
     }
 
-    /* Baris input tambah menu/paket di Admin */
     .baris-tambah {
       display: flex;
       gap: 8px;
@@ -98,7 +97,6 @@
       white-space: nowrap;
     }
 
-    /* Tag/Chip daftar menu & paket di Admin */
     .wadah-tag {
       display: flex;
       flex-wrap: wrap;
@@ -122,7 +120,6 @@
       cursor: pointer;
     }
 
-    /* Grid otomatis menyesuaikan jumlah varian */
     .grid-total {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
@@ -149,7 +146,6 @@
       color: #ea580c;
     }
 
-    /* Baris pilihan varian di form */
     .baris-varian {
       display: flex;
       justify-content: space-between;
@@ -176,7 +172,7 @@
     .info-kuota {
       background: #eff6ff;
       color: #1d4ed8;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
@@ -220,7 +216,6 @@
       border-top: 1px dashed #cbd5e1;
     }
 
-    /* Badge Status Pembayaran (Hanya Lunas & Belum Bayar) */
     .badge-status {
       padding: 4px 10px;
       border-radius: 20px;
@@ -328,14 +323,14 @@
   </div>
 
   <script>
-    const PIN_ADMIN = "1234";
+    const PIN_ADMIN = "1234"; // Ubah PIN admin di sini jika perlu
     let isAdmin = false;
 
     // 1. DATA TERSIMPAN (Varian, Paket, dan Pesanan)
     let varianMenu = JSON.parse(localStorage.getItem("dataVarian")) || ["Risol Ayam", "Risol Mayo", "Dimsum"];
     let daftarPaket = JSON.parse(localStorage.getItem("dataPaket")) || [
       { nama: "Bundling 3", isi: 3 },
-      { nama: "Satuan / Bebas", isi: 0 } // isi 0 artinya bebas jumlahnya
+      { nama: "Satuan / Bebas", isi: 0 }
     ];
     let dataPesanan = JSON.parse(localStorage.getItem("daftarOrder")) || [];
 
@@ -414,21 +409,34 @@
       }
     }
 
-    // --- UPDATE INFO KUOTA PAKET DI FORM ---
+    // --- UPDATE INFO KUOTA & HITUNG JUMLAH PAKET OTOMATIS ---
     function updateInfoKuota() {
       let indexPaket = document.getElementById("pilihPaket").value;
       let paketDipilih = daftarPaket[indexPaket];
       let infoBox = document.getElementById("infoKuota");
 
-      // Hitung total angka yang sedang diketik pembeli
       let totalKetik = 0;
       varianMenu.forEach((_, idx) => {
         totalKetik += Number(document.getElementById(`input-varian-${idx}`).value || 0);
       });
 
       if (paketDipilih.isi > 0) {
-        infoBox.innerText = `Syarat ${paketDipilih.nama}: Pilih pas ${paketDipilih.isi} item (Terpilih: ${totalKetik} / ${paketDipilih.isi})`;
+        let jmlPaket = Math.floor(totalKetik / paketDipilih.isi);
+        let sisa = totalKetik % paketDipilih.isi;
+
+        if (totalKetik > 0 && sisa === 0) {
+          infoBox.style.background = "#dcfce7";
+          infoBox.style.color = "#166534";
+          infoBox.innerText = `✅ Pas! Terhitung ${jmlPaket} Paket ${paketDipilih.nama} (${totalKetik} item)`;
+        } else {
+          let kurangnya = paketDipilih.isi - sisa;
+          infoBox.style.background = "#eff6ff";
+          infoBox.style.color = "#1d4ed8";
+          infoBox.innerText = `Kelipatan ${paketDipilih.isi} item • Terpilih: ${totalKetik} item (kurang ${kurangnya} item untuk jadi ${jmlPaket + 1} paket)`;
+        }
       } else {
+        infoBox.style.background = "#eff6ff";
+        infoBox.style.color = "#1d4ed8";
         infoBox.innerText = `Paket Bebas (Terpilih: ${totalKetik} item)`;
       }
     }
@@ -441,7 +449,6 @@
       let indexPaket = document.getElementById("pilihPaket").value;
       let paketDipilih = daftarPaket[indexPaket];
 
-      // Kumpulkan jumlah per varian ke dalam objek { "Risol Ayam": 2, ... }
       let rincianItem = {};
       let totalItem = 0;
 
@@ -455,14 +462,19 @@
 
       if (totalItem === 0) return alert("Pilih minimal 1 item dulu ya!");
 
-      // Cek apakah jumlah item sudah sesuai syarat paket
-      if (paketDipilih.isi > 0 && totalItem !== paketDipilih.isi) {
-        return alert(`Untuk ${paketDipilih.nama}, total item harus pas ${paketDipilih.isi} pcs! (Kamu baru pilih ${totalItem} pcs)`);
+      // Validasi kelipatan & hitung otomatis jumlah paket bundling
+      let labelPaketFinal = paketDipilih.nama;
+      if (paketDipilih.isi > 0) {
+        if (totalItem % paketDipilih.isi !== 0) {
+          return alert(`Untuk ${paketDipilih.nama}, total item harus kelipatan ${paketDipilih.isi} pcs (contoh: ${paketDipilih.isi}, ${paketDipilih.isi * 2}, ${paketDipilih.isi * 3} pcs)!`);
+        }
+        let jumlahPaket = totalItem / paketDipilih.isi;
+        labelPaketFinal = `${jumlahPaket}x ${paketDipilih.nama}`;
       }
 
       dataPesanan.push({
         nama: nama,
-        paket: paketDipilih.nama,
+        paket: labelPaketFinal,
         items: rincianItem,
         status: "Belum Bayar"
       });
@@ -537,7 +549,6 @@
         for (let namaVarian in order.items) {
           let jml = order.items[namaVarian];
           teksRincian.push(`${namaVarian}: <b>${jml}</b>`);
-          // Tambahkan ke total dapur
           totalPerVarian[namaVarian] = (totalPerVarian[namaVarian] || 0) + jml;
         }
 
