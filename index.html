@@ -341,8 +341,10 @@
       border-radius: 14px;
       font-size: 13px;
       font-weight: 700;
-      margin-bottom: 14px;
+      margin-top: 12px;
+      margin-bottom: 12px;
       text-align: center;
+      line-height: 1.4;
     }
 
     .kotak-total-bayar {
@@ -353,7 +355,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 16px 0;
+      margin: 14px 0;
     }
 
     .kotak-total-bayar span {
@@ -477,14 +479,14 @@
     <div class="kartu khusus-admin">
       <h3>🎀 Kelola Menu, Harga & Bundling</h3>
       
-      <label style="color:var(--pink-gelap); margin-top:5px;">1. Daftar Varian & Harga Per Item</label>
+      <label style="color:var(--pink-gelap); margin-top:5px;">1. Daftar Varian & Harga Satuan</label>
       <div id="listEditVarian"></div>
 
       <div style="background:var(--peach-lembut); padding:12px; border-radius:16px; border:1.5px dashed var(--peach-border); margin-bottom:16px;">
         <small style="font-weight:800; color:#9c523b; display:block; margin-bottom:6px;">✨ Tambah Varian Baru</small>
         <div class="baris-flex">
           <input type="text" id="newVarianNama" placeholder="Nama (misal: Risol Mayo)">
-          <input type="number" id="newVarianHarga" placeholder="Harga (5000)" style="width:120px;">
+          <input type="number" id="newVarianHarga" placeholder="Harga (3000)" style="width:120px;">
         </div>
         <div class="baris-flex">
           <input type="text" id="newVarianKet" placeholder="Keterangan singkat (opsional)" style="margin-bottom:0;">
@@ -492,20 +494,20 @@
         </div>
       </div>
 
-      <label style="color:var(--mint-teks);">2. Daftar Paket Bundling & Harga Paket</label>
+      <label style="color:var(--mint-teks);">2. Daftar Paket Bundling (Otomatis Terhitung)</label>
       <div id="listEditPaket"></div>
 
       <div style="background:var(--mint-lembut); padding:12px; border-radius:16px; border:1.5px dashed var(--mint-border);">
         <small style="font-weight:800; color:var(--mint-teks); display:block; margin-bottom:6px;">🎁 Tambah Paket Bundling Baru</small>
         <div class="baris-flex">
-          <input type="text" id="newPaketNama" placeholder="Nama (misal: Paket Hemat 3)">
-          <input type="number" id="newPaketIsi" placeholder="Isi (3)" min="0" style="width:85px;">
+          <input type="text" id="newPaketNama" placeholder="Nama (misal: Bundling 3)">
+          <input type="number" id="newPaketIsi" placeholder="Isi (3)" min="2" style="width:85px;">
         </div>
         <div class="baris-flex">
-          <input type="number" id="newPaketHarga" placeholder="Harga Paket (misal: 13000)" style="margin-bottom:0;">
+          <input type="number" id="newPaketHarga" placeholder="Harga Paket (misal: 8000)" style="margin-bottom:0;">
           <button class="tombol-kecil" style="background:#52b788; box-shadow:none;" onclick="tambahPaket()">+ Paket</button>
         </div>
-        <small style="color:var(--teks-sekunder); font-size:11px; display:block; margin-top:6px;">*Isi <b>0</b> dan Harga <b>0</b> jika ingin membuat mode Satuan/Bebas (hitung per item).</small>
+        <small style="color:var(--teks-sekunder); font-size:11px; display:block; margin-top:6px;">*Sistem otomatis menggabungkan paket bundling + harga satuan jika ada item lebih.</small>
       </div>
     </div>
 
@@ -518,7 +520,7 @@
       <h3>🌸 Daftar Menu & Harga</h3>
       <div class="grid-katalog" id="wadahKatalogMenu"></div>
       <div class="box-promo-paket">
-        <b>🎁 Pilihan Paket Bundling:</b>
+        <b>🎁 Promo Paket Bundling (Otomatis):</b>
         <div id="wadahKatalogPaket"></div>
       </div>
     </div>
@@ -533,16 +535,13 @@
       <label>Catatan (Opsional)</label>
       <input type="text" id="catatan" placeholder="Contoh: Saus dipisah / level pedas">
 
-      <label>Pilih Jenis Paket</label>
-      <select id="pilihPaket" onchange="hitungOtomatis()"></select>
-
-      <div class="info-kuota" id="infoKuota">Memuat data menu...</div>
-
-      <label>Rincian Varian</label>
+      <label>Pilih Varian (Otomatis Hitung Paket Hemat)</label>
       <div id="wadahInputVarian"></div>
 
+      <div class="info-kuota" id="infoKuota">Pilih jumlah varian di atas ✨</div>
+
       <div class="kotak-total-bayar">
-        <span>Estimasi Total Bayar:</span>
+        <span>Total Bayar:</span>
         <b id="tampilTotalHarga">Rp 0</b>
       </div>
 
@@ -584,16 +583,15 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    // DATA DEFAULT
+    // DATA DEFAULT (Satuan 3000, Bundling 3 = 8000 -> 4 pcs = 8000 + 3000 = 11000)
     let varianMenu = [
-      { nama: "Risol Ayam", harga: 5000, ket: "Isi suwir ayam gurih" },
-      { nama: "Risol Mayo", harga: 5000, ket: "Smoked beef, telur & mayo" },
-      { nama: "Dimsum", harga: 4000, ket: "Ayam udang + saus mentai/chili" }
+      { nama: "Risol Ayam", harga: 3000, ket: "Isi suwir ayam gurih" },
+      { nama: "Risol Mayo", harga: 3000, ket: "Smoked beef, telur & mayo" },
+      { nama: "Dimsum", harga: 3000, ket: "Ayam udang + saus mentai/chili" }
     ];
 
     let daftarPaket = [
-      { nama: "Bundling 3", isi: 3, harga: 13000 },
-      { nama: "Satuan / Bebas", isi: 0, harga: 0 }
+      { nama: "Bundling 3", isi: 3, harga: 8000 }
     ];
 
     let dataPesanan = {};
@@ -607,7 +605,7 @@
       const val = snapshot.val();
       if (val && val.length > 0) {
         varianMenu = val.map(item => {
-          if (typeof item === "string") return { nama: item, harga: 5000, ket: "" };
+          if (typeof item === "string") return { nama: item, harga: 3000, ket: "" };
           return item;
         });
       } else {
@@ -680,14 +678,14 @@
       hitungOtomatis();
     }
 
-    // --- AKSI ADMIN: KELOLA VARIAN & HARGA PER ITEM ---
+    // --- AKSI ADMIN: KELOLA VARIAN & HARGA SATUAN ---
     function tambahVarian() {
       let nama = document.getElementById("newVarianNama").value.trim();
       let harga = Number(document.getElementById("newVarianHarga").value);
       let ket = document.getElementById("newVarianKet").value.trim();
 
       if (!nama) return alert("Isi nama varian dulu!");
-      if (harga <= 0) return alert("Isi harga per item dengan benar!");
+      if (harga <= 0) return alert("Isi harga satuan dengan benar!");
 
       varianMenu.push({ nama, harga, ket });
       db.ref("pengaturan/varian").set(varianMenu);
@@ -717,13 +715,15 @@
       }
     }
 
-    // --- AKSI ADMIN: KELOLA PAKET BUNDLING & HARGA PAKET ---
+    // --- AKSI ADMIN: KELOLA PAKET BUNDLING ---
     function tambahPaket() {
       let nama = document.getElementById("newPaketNama").value.trim();
       let isi = Number(document.getElementById("newPaketIsi").value || 0);
       let harga = Number(document.getElementById("newPaketHarga").value || 0);
 
       if (!nama) return alert("Isi nama paket dulu!");
+      if (isi < 2) return alert("Isi paket bundling minimal 2 pcs!");
+      if (harga <= 0) return alert("Isi harga paket dengan benar!");
 
       daftarPaket.push({ nama, isi, harga });
       db.ref("pengaturan/paket").set(daftarPaket);
@@ -746,63 +746,86 @@
     }
 
     function hapusPaket(idx) {
-      if (daftarPaket.length <= 1) return alert("Minimal harus ada 1 jenis paket!");
       if (confirm(`Hapus paket "${daftarPaket[idx].nama}"?`)) {
         daftarPaket.splice(idx, 1);
         db.ref("pengaturan/paket").set(daftarPaket);
       }
     }
 
-    // --- HITUNG KUOTA BUNDLING & ESTIMASI HARGA OTOMATIS ---
+    // --- KALKULASI OTOMATIS: KOMBINASI PAKET BUNDLING + SATUAN ---
     function hitungOtomatis() {
-      let selectEl = document.getElementById("pilihPaket");
-      if (!selectEl || daftarPaket.length === 0) return 0;
-
-      let indexPaket = selectEl.value || 0;
-      let paketDipilih = daftarPaket[indexPaket];
       let infoBox = document.getElementById("infoKuota");
       let totalHargaEl = document.getElementById("tampilTotalHarga");
 
       let totalQty = 0;
-      let totalHargaSatuan = 0;
+      let daftarHargaSatuanTerpilih = [];
 
       varianMenu.forEach((v, idx) => {
         let inputEl = document.getElementById(`input-varian-${idx}`);
         let qty = inputEl ? Number(inputEl.value || 0) : 0;
         totalQty += qty;
-        totalHargaSatuan += qty * v.harga;
+        for (let i = 0; i < qty; i++) {
+          daftarHargaSatuanTerpilih.push(Number(v.harga || 0));
+        }
       });
 
-      let totalBayarFinal = 0;
-
-      if (paketDipilih.isi > 0) {
-        let jmlPaket = Math.floor(totalQty / paketDipilih.isi);
-        let sisa = totalQty % paketDipilih.isi;
-
-        if (totalQty > 0 && sisa === 0) {
-          totalBayarFinal = jmlPaket * paketDipilih.harga;
-          infoBox.style.background = "var(--mint-lembut)";
-          infoBox.style.color = "var(--mint-teks)";
-          infoBox.style.borderColor = "var(--mint-border)";
-          infoBox.innerText = `✅ Pas! Terhitung ${jmlPaket}x ${paketDipilih.nama} (${totalQty} pcs)`;
-        } else {
-          let kurangnya = paketDipilih.isi - sisa;
-          totalBayarFinal = jmlPaket * paketDipilih.harga;
-          infoBox.style.background = "var(--lavender-lembut)";
-          infoBox.style.color = "var(--lavender-teks)";
-          infoBox.style.borderColor = "#e9d5ff";
-          infoBox.innerText = `Kelipatan ${paketDipilih.isi} pcs • Terpilih: ${totalQty} pcs (kurang ${kurangnya} pcs lagi)`;
-        }
-      } else {
-        totalBayarFinal = totalHargaSatuan;
+      if (totalQty === 0) {
         infoBox.style.background = "var(--lavender-lembut)";
         infoBox.style.color = "var(--lavender-teks)";
         infoBox.style.borderColor = "#e9d5ff";
-        infoBox.innerText = `Satuan / Bebas (Terpilih: ${totalQty} pcs)`;
+        infoBox.innerText = "Pilih jumlah varian di atas ✨";
+        totalHargaEl.innerText = "Rp 0";
+        return { totalBayar: 0, ringkasanPaket: "-" };
       }
 
-      totalHargaEl.innerText = formatRupiah(totalBayarFinal);
-      return totalBayarFinal;
+      // Urutkan paket bundling dari isi terbesar ke terkecil (hanya yang isi >= 2 dan harga > 0)
+      let paketAktif = daftarPaket
+        .filter(p => p.isi >= 2 && p.harga > 0)
+        .sort((a, b) => b.isi - a.isi);
+
+      let sisaQty = totalQty;
+      let totalBayar = 0;
+      let rincianLabel = [];
+
+      // Hitung berapa banyak paket bundling yang terbentuk
+      paketAktif.forEach(p => {
+        if (sisaQty >= p.isi) {
+          let jmlPaket = Math.floor(sisaQty / p.isi);
+          sisaQty = sisaQty % p.isi;
+          totalBayar += jmlPaket * p.harga;
+          rincianLabel.push(`${jmlPaket}x ${p.nama}`);
+        }
+      });
+
+      // Hitung sisa item menggunakan harga satuan
+      if (sisaQty > 0) {
+        // Ambil harga satuan dari item yang dipilih (urutkan termurah jika campur varian beda harga)
+        daftarHargaSatuanTerpilih.sort((a, b) => a - b);
+        let hargaSisa = 0;
+        for (let i = 0; i < sisaQty; i++) {
+          hargaSisa += daftarHargaSatuanTerpilih[i];
+        }
+        totalBayar += hargaSisa;
+        rincianLabel.push(`${sisaQty}x Satuan`);
+      }
+
+      let teksRincianPaket = rincianLabel.join(" + ");
+
+      // Tampilkan info detail ke pembeli
+      let paketTerkecil = paketAktif.length > 0 ? paketAktif[paketAktif.length - 1] : null;
+      let infoTambah = "";
+      if (paketTerkecil && sisaQty > 0) {
+        let kurang = paketTerkecil.isi - sisaQty;
+        infoTambah = `<br><small style="font-weight:600;">💡 Tambah ${kurang} pcs lagi biar jadi paket ${paketTerkecil.nama}!</small>`;
+      }
+
+      infoBox.style.background = "var(--mint-lembut)";
+      infoBox.style.color = "var(--mint-teks)";
+      infoBox.style.borderColor = "var(--mint-border)";
+      infoBox.innerHTML = `✨ Total ${totalQty} pcs: <b>${teksRincianPaket}</b>${infoTambah}`;
+
+      totalHargaEl.innerText = formatRupiah(totalBayar);
+      return { totalBayar, ringkasanPaket: teksRincianPaket };
     }
 
     // --- KIRIM ORDERAN KE FIREBASE ---
@@ -810,9 +833,6 @@
       let nama = document.getElementById("nama").value.trim();
       let catatan = document.getElementById("catatan").value.trim();
       if (!nama) return alert("Nama pemesan diisi dulu ya!");
-
-      let indexPaket = document.getElementById("pilihPaket").value;
-      let paketDipilih = daftarPaket[indexPaket];
 
       let rincianItem = {};
       let totalItem = 0;
@@ -827,16 +847,7 @@
 
       if (totalItem === 0) return alert("Pilih minimal 1 item dulu ya!");
 
-      let labelPaketFinal = paketDipilih.nama;
-      if (paketDipilih.isi > 0) {
-        if (totalItem % paketDipilih.isi !== 0) {
-          return alert(`Untuk ${paketDipilih.nama}, total item harus kelipatan ${paketDipilih.isi} pcs!`);
-        }
-        let jumlahPaket = totalItem / paketDipilih.isi;
-        labelPaketFinal = `${jumlahPaket}x ${paketDipilih.nama}`;
-      }
-
-      let totalHarga = hitungOtomatis();
+      let hasilHitung = hitungOtomatis();
 
       let btn = document.getElementById("btnKirim");
       btn.disabled = true;
@@ -845,9 +856,9 @@
       db.ref("pesanan").push({
         nama: nama,
         catatan: catatan,
-        paket: labelPaketFinal,
+        paket: hasilHitung.ringkasanPaket,
         items: rincianItem,
-        totalHarga: totalHarga,
+        totalHarga: hasilHitung.totalBayar,
         status: "Belum Bayar",
         waktu: Date.now()
       }).then(() => {
@@ -899,7 +910,7 @@
             <small>${v.ket || "Varian favorit ✨"}</small>
           </div>`;
 
-        // 2. Form Order User & Admin dengan tombol - dan +
+        // 2. Form Order User & Admin
         formVarianHTML += `
           <div class="baris-varian">
             <div class="info-varian-order">
@@ -933,24 +944,17 @@
       document.getElementById("listEditVarian").innerHTML = adminVarianHTML;
 
       let katalogPaketHTML = "";
-      let selectPaketHTML = "";
       let adminPaketHTML = "";
 
       daftarPaket.forEach((p, idx) => {
-        let infoPaket = p.isi > 0 ? `Isi ${p.isi} pcs — <b>${formatRupiah(p.harga)}</b>` : "Hitung harga per item";
+        if (p.isi >= 2 && p.harga > 0) {
+          katalogPaketHTML += `
+            <div class="item-promo">
+              <span>${p.nama} (Isi ${p.isi} pcs)</span>
+              <span><b>${formatRupiah(p.harga)}</b></span>
+            </div>`;
+        }
 
-        // 1. Katalog Promo Paket User
-        katalogPaketHTML += `
-          <div class="item-promo">
-            <span>${p.nama}</span>
-            <span>${infoPaket}</span>
-          </div>`;
-
-        // 2. Dropdown Pilihan Paket
-        let labelDropdown = p.isi > 0 ? `${p.nama} (${p.isi} pcs - ${formatRupiah(p.harga)})` : `${p.nama} (Harga Satuan)`;
-        selectPaketHTML += `<option value="${idx}">${labelDropdown}</option>`;
-
-        // 3. Panel Edit Paket Admin
         adminPaketHTML += `
           <div class="baris-admin-item">
             <div class="baris-flex">
@@ -965,8 +969,7 @@
           </div>`;
       });
 
-      document.getElementById("wadahKatalogPaket").innerHTML = katalogPaketHTML;
-      document.getElementById("pilihPaket").innerHTML = selectPaketHTML;
+      document.getElementById("wadahKatalogPaket").innerHTML = katalogPaketHTML || "<small>Belum ada paket bundling aktif.</small>";
       document.getElementById("listEditPaket").innerHTML = adminPaketHTML;
 
       hitungOtomatis();
@@ -999,7 +1002,7 @@
               <b style="font-size:15px;">${order.nama}</b>
               ${infoTotal}
             </div>
-            <small style="color:var(--lavender-teks); font-weight:700;">Paket: ${order.paket}</small>
+            <small style="color:var(--lavender-teks); font-weight:700;">Rincian Paket: ${order.paket}</small>
             ${infoCatatan}
             <div style="margin-top:6px; background:white; padding:7px 10px; border-radius:10px; border:1px solid var(--pink-lembut);">
               ${teksRincian.join(" • ")}
