@@ -123,6 +123,80 @@
       background: white;
     }
 
+    /* Ringkasan Omset Admin */
+    .box-omset-utama {
+      background: linear-gradient(135deg, #ffe5ec, #f3e8ff);
+      border: 1.5px solid #ffc2d1;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .box-omset-utama span {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teks-sekunder);
+      margin-bottom: 2px;
+    }
+
+    .box-omset-utama b {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--pink-gelap);
+    }
+
+    .grid-omset-detail {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .kotak-omset-lunas {
+      background: var(--mint-lembut);
+      border: 1.5px solid var(--mint-border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .kotak-omset-lunas span {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--mint-teks);
+      margin-bottom: 2px;
+    }
+
+    .kotak-omset-lunas b {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--mint-teks);
+    }
+
+    .kotak-omset-belum {
+      background: #ffe4e6;
+      border: 1.5px solid #fecdd3;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .kotak-omset-belum span {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #be123c;
+      margin-bottom: 2px;
+    }
+
+    .kotak-omset-belum b {
+      font-size: 16px;
+      font-weight: 800;
+      color: #be123c;
+    }
+
     /* Katalog Daftar Menu Pastel */
     .grid-katalog {
       display: grid;
@@ -469,13 +543,32 @@
     <!-- BAGIAN KHUSUS ADMIN (TERSEMBUNYI UNTUK USER) -->
     <!-- ========================================== -->
 
-    <!-- KARTU ADMIN 1: TOTAL PRODUKSI DAPUR -->
+    <!-- KARTU ADMIN 1: RINGKASAN OMSET PENJUALAN -->
+    <div class="kartu khusus-admin">
+      <h3>💰 Ringkasan Omset</h3>
+      <div class="box-omset-utama">
+        <span>Total Omset (Semua Pesanan)</span>
+        <b id="omsetTotal">Rp 0</b>
+      </div>
+      <div class="grid-omset-detail">
+        <div class="kotak-omset-lunas">
+          <span>✅ Sudah Lunas</span>
+          <b id="omsetLunas">Rp 0</b>
+        </div>
+        <div class="kotak-omset-belum">
+          <span>⏳ Belum Bayar</span>
+          <b id="omsetBelum">Rp 0</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- KARTU ADMIN 2: TOTAL PRODUKSI DAPUR -->
     <div class="kartu khusus-admin">
       <h3>👩‍🍳 Total Bikin (Dapur Admin)</h3>
       <div class="grid-total" id="wadahTotalDapur"></div>
     </div>
 
-    <!-- KARTU ADMIN 2: EDIT HARGA, VARIAN & PAKET BUNDLING -->
+    <!-- KARTU ADMIN 3: EDIT HARGA, VARIAN & PAKET BUNDLING -->
     <div class="kartu khusus-admin">
       <h3>🎀 Kelola Menu, Harga & Bundling</h3>
       
@@ -553,7 +646,7 @@
       </div>
     </div>
 
-    <!-- KARTU ADMIN 3: DAFTAR PESANAN MASUK -->
+    <!-- KARTU ADMIN 4: DAFTAR PESANAN MASUK -->
     <div class="kartu khusus-admin">
       <h3>💌 Daftar Pesanan Masuk (Live)</h3>
       <ul id="daftarPesanan"></ul>
@@ -583,7 +676,7 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    // DATA DEFAULT (Satuan 3000, Bundling 3 = 8000 -> 4 pcs = 8000 + 3000 = 11000)
+    // DATA DEFAULT
     let varianMenu = [
       { nama: "Risol Ayam", harga: 3000, ket: "Isi suwir ayam gurih" },
       { nama: "Risol Mayo", harga: 3000, ket: "Smoked beef, telur & mayo" },
@@ -778,7 +871,6 @@
         return { totalBayar: 0, ringkasanPaket: "-" };
       }
 
-      // Urutkan paket bundling dari isi terbesar ke terkecil (hanya yang isi >= 2 dan harga > 0)
       let paketAktif = daftarPaket
         .filter(p => p.isi >= 2 && p.harga > 0)
         .sort((a, b) => b.isi - a.isi);
@@ -787,7 +879,6 @@
       let totalBayar = 0;
       let rincianLabel = [];
 
-      // Hitung berapa banyak paket bundling yang terbentuk
       paketAktif.forEach(p => {
         if (sisaQty >= p.isi) {
           let jmlPaket = Math.floor(sisaQty / p.isi);
@@ -797,9 +888,7 @@
         }
       });
 
-      // Hitung sisa item menggunakan harga satuan
       if (sisaQty > 0) {
-        // Ambil harga satuan dari item yang dipilih (urutkan termurah jika campur varian beda harga)
         daftarHargaSatuanTerpilih.sort((a, b) => a - b);
         let hargaSisa = 0;
         for (let i = 0; i < sisaQty; i++) {
@@ -811,7 +900,6 @@
 
       let teksRincianPaket = rincianLabel.join(" + ");
 
-      // Tampilkan info detail ke pembeli
       let paketTerkecil = paketAktif.length > 0 ? paketAktif[paketAktif.length - 1] : null;
       let infoTambah = "";
       if (paketTerkecil && sisaQty > 0) {
@@ -902,7 +990,6 @@
       let adminVarianHTML = "";
 
       varianMenu.forEach((v, idx) => {
-        // 1. Katalog User
         katalogMenuHTML += `
           <div class="kartu-menu">
             <b>${v.nama}</b>
@@ -910,7 +997,6 @@
             <small>${v.ket || "Varian favorit ✨"}</small>
           </div>`;
 
-        // 2. Form Order User & Admin
         formVarianHTML += `
           <div class="baris-varian">
             <div class="info-varian-order">
@@ -924,7 +1010,6 @@
             </div>
           </div>`;
 
-        // 3. Panel Edit Admin
         adminVarianHTML += `
           <div class="baris-admin-item">
             <div class="baris-flex">
@@ -976,15 +1061,29 @@
       renderPesananDanDapur();
     }
 
+    // --- RENDER OMSET, PESANAN MASUK & TOTAL PRODUKSI DAPUR ---
     function renderPesananDanDapur() {
       let totalPerVarian = {};
       varianMenu.forEach(v => totalPerVarian[v.nama] = 0);
+
+      let totalOmsetSemua = 0;
+      let totalOmsetLunas = 0;
+      let totalOmsetBelum = 0;
 
       let listPesananHTML = "";
       let keys = Object.keys(dataPesanan);
 
       keys.forEach((id) => {
         let order = dataPesanan[id];
+        let hargaOrder = Number(order.totalHarga || 0);
+
+        totalOmsetSemua += hargaOrder;
+        if (order.status === "Lunas") {
+          totalOmsetLunas += hargaOrder;
+        } else {
+          totalOmsetBelum += hargaOrder;
+        }
+
         let teksRincian = [];
         for (let namaVarian in order.items) {
           let jml = order.items[namaVarian];
@@ -994,7 +1093,7 @@
 
         let kelasBadge = order.status === "Lunas" ? "status-lunas" : "status-belum";
         let infoCatatan = order.catatan ? `<div style="font-size:12px; color:var(--teks-sekunder); margin-top:3px;">📝 ${order.catatan}</div>` : "";
-        let infoTotal = order.totalHarga ? `<span style="font-weight:800; color:var(--pink-gelap);">${formatRupiah(order.totalHarga)}</span>` : "";
+        let infoTotal = hargaOrder > 0 ? `<span style="font-weight:800; color:var(--pink-gelap);">${formatRupiah(hargaOrder)}</span>` : "";
 
         listPesananHTML += `
           <li>
@@ -1015,6 +1114,10 @@
             </div>
           </li>`;
       });
+
+      document.getElementById("omsetTotal").innerText = formatRupiah(totalOmsetSemua);
+      document.getElementById("omsetLunas").innerText = formatRupiah(totalOmsetLunas);
+      document.getElementById("omsetBelum").innerText = formatRupiah(totalOmsetBelum);
 
       document.getElementById("daftarPesanan").innerHTML = listPesananHTML || "<p style='color:var(--teks-sekunder); font-size:13px; text-align:center;'>Belum ada pesanan masuk nih 🌸</p>";
 
