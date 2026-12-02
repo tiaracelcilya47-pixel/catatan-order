@@ -1,20 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Catat Order Bundling</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
+    :root {
+      --bg-pastel: #fff5f7;
+      --pink-utama: #ff85a1;
+      --pink-gelap: #f46083;
+      --pink-lembut: #ffe5ec;
+      --peach-lembut: #fff1e6;
+      --peach-border: #ffd6ba;
+      --mint-lembut: #e8f8f5;
+      --mint-border: #a3e4d7;
+      --mint-teks: #117864;
+      --lavender-lembut: #f3e8ff;
+      --lavender-teks: #6b21a8;
+      --teks-utama: #4a3f4b;
+      --teks-sekunder: #7d6e7e;
+    }
+
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f4f6f9;
-      color: #333;
+      font-family: 'Nunito', 'Segoe UI', sans-serif;
+      background-color: var(--bg-pastel);
+      background-image: radial-gradient(#ffd6e0 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      color: var(--teks-utama);
       margin: 0;
-      padding: 15px;
+      padding: 16px;
     }
 
     .wadah {
-      max-width: 480px;
+      max-width: 500px;
       margin: 0 auto;
     }
 
@@ -22,178 +42,354 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 15px;
+      background: white;
+      padding: 12px 18px;
+      border-radius: 22px;
+      box-shadow: 0 6px 18px rgba(255, 133, 161, 0.14);
+      border: 2px solid var(--pink-lembut);
+      margin-bottom: 16px;
     }
 
     h2 {
       margin: 0;
-      color: #ea580c;
+      color: var(--pink-gelap);
       font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
     }
 
     .tombol-admin {
       width: auto;
-      background-color: #1e293b;
+      background-color: var(--lavender-lembut);
+      color: var(--lavender-teks);
+      border: 1.5px solid #d8b4fe;
       font-size: 12px;
-      padding: 7px 12px;
+      font-weight: 700;
+      padding: 7px 14px;
       border-radius: 20px;
+      transition: all 0.2s;
+    }
+
+    .tombol-admin:hover {
+      background-color: #e9d5ff;
     }
 
     .kartu {
-      background: white;
-      padding: 18px;
-      border-radius: 14px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 22px;
+      box-shadow: 0 8px 20px rgba(255, 133, 161, 0.1);
+      border: 2px solid #ffeef2;
       margin-bottom: 16px;
     }
 
     h3 {
       margin-top: 0;
-      font-size: 15px;
-      color: #1e293b;
-      border-bottom: 2px solid #f1f5f9;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--teks-utama);
+      border-bottom: 2px dashed var(--pink-lembut);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
     }
 
     label {
       display: block;
       font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: #475569;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--teks-sekunder);
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
+      padding: 11px 14px;
+      border: 2px solid #f3d5dc;
+      border-radius: 14px;
       font-size: 14px;
+      font-weight: 600;
+      color: var(--teks-utama);
       box-sizing: border-box;
       margin-bottom: 12px;
+      background: #fffbfc;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--pink-utama);
+      box-shadow: 0 0 0 3px rgba(255, 133, 161, 0.2);
       background: white;
     }
 
-    input:focus, select:focus {
-      outline: none;
-      border-color: #ea580c;
+    /* Katalog Daftar Menu Pastel */
+    .grid-katalog {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    .baris-tambah {
+    .kartu-menu {
+      background: linear-gradient(145deg, #fff8f0, var(--peach-lembut));
+      border: 1.5px solid var(--peach-border);
+      border-radius: 16px;
+      padding: 12px;
+      transition: transform 0.2s;
+    }
+
+    .kartu-menu:hover {
+      transform: translateY(-2px);
+    }
+
+    .kartu-menu b {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--teks-utama);
+      margin-bottom: 3px;
+    }
+
+    .kartu-menu .harga-menu {
+      display: inline-block;
+      background: white;
+      color: #e06d53;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-bottom: 5px;
+      border: 1px solid var(--peach-border);
+    }
+
+    .kartu-menu small {
+      color: var(--teks-sekunder);
+      font-size: 11.5px;
+      line-height: 1.35;
+      display: block;
+    }
+
+    .box-promo-paket {
+      background: var(--mint-lembut);
+      border: 1.5px dashed var(--mint-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+
+    .box-promo-paket b {
+      color: var(--mint-teks);
+      font-weight: 800;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .item-promo {
       display: flex;
-      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      color: var(--mint-teks);
+      border-bottom: 1px solid #c3ece4;
+    }
+
+    .item-promo:last-child {
+      border-bottom: none;
+    }
+
+    /* Pengaturan Admin */
+    .baris-admin-item {
+      background: #fdf8fa;
+      border: 1.5px solid #f3d5dc;
+      border-radius: 14px;
+      padding: 10px;
       margin-bottom: 10px;
     }
 
-    .baris-tambah input {
-      margin-bottom: 0;
+    .baris-flex {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .baris-flex input {
+      margin-bottom: 6px;
     }
 
     .tombol-kecil {
       width: auto;
-      padding: 8px 14px;
-      font-size: 13px;
+      padding: 9px 14px;
+      font-size: 12px;
+      border-radius: 12px;
       white-space: nowrap;
     }
 
-    .wadah-tag {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tag-item {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      padding: 5px 10px;
-      border-radius: 20px;
+    .tombol-simpan-mini {
+      background-color: #7bdff2;
+      color: #0b4f6c;
+      padding: 6px 12px;
       font-size: 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      border-radius: 10px;
+      width: auto;
     }
 
-    .tag-hapus {
-      color: #ef4444;
-      font-weight: bold;
-      cursor: pointer;
+    .tombol-hapus-mini {
+      background-color: #ffadad;
+      color: #7f1d1d;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+      width: auto;
     }
 
+    /* Total Dapur Admin */
     .grid-total {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+      gap: 10px;
       text-align: center;
     }
 
     .kotak-angka {
-      background: #fff7ed;
-      border: 1px solid #fed7aa;
-      padding: 10px 5px;
-      border-radius: 10px;
+      background: var(--peach-lembut);
+      border: 1.5px solid var(--peach-border);
+      padding: 12px 6px;
+      border-radius: 16px;
     }
 
     .kotak-angka span {
       display: block;
       font-size: 12px;
-      color: #9a3412;
+      font-weight: 700;
+      color: #9c523b;
       margin-bottom: 4px;
     }
 
     .kotak-angka b {
-      font-size: 22px;
-      color: #ea580c;
+      font-size: 24px;
+      font-weight: 800;
+      color: #e06d53;
     }
 
+    /* Baris Input Order dengan Tombol + dan - */
     .baris-varian {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #f8fafc;
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      border: 1px solid #e2e8f0;
+      background: #fff9fb;
+      padding: 10px 14px;
+      border-radius: 16px;
+      margin-bottom: 9px;
+      border: 1.5px solid var(--pink-lembut);
     }
 
-    .baris-varian span {
-      font-weight: 600;
+    .info-varian-order b {
+      display: block;
       font-size: 14px;
+      font-weight: 800;
+      color: var(--teks-utama);
     }
 
-    .baris-varian input {
-      width: 75px;
+    .info-varian-order small {
+      color: var(--pink-gelap);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .kontrol-qty {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-qty {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+      background-color: var(--pink-lembut);
+      color: var(--pink-gelap);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #ffc2d1;
+    }
+
+    .btn-qty:hover {
+      background-color: var(--pink-utama);
+      color: white;
+    }
+
+    .kontrol-qty input {
+      width: 48px;
+      padding: 5px;
       margin-bottom: 0;
       text-align: center;
-      font-weight: bold;
+      font-weight: 800;
+      border-radius: 10px;
+      background: white;
     }
 
     .info-kuota {
-      background: #eff6ff;
-      color: #1d4ed8;
-      padding: 9px 12px;
-      border-radius: 8px;
+      background: var(--lavender-lembut);
+      color: var(--lavender-teks);
+      border: 1.5px solid #e9d5ff;
+      padding: 10px 12px;
+      border-radius: 14px;
       font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
       text-align: center;
+    }
+
+    .kotak-total-bayar {
+      background: linear-gradient(135deg, #ffe5ec, #f3e8ff);
+      border: 1.5px solid #ffc2d1;
+      padding: 14px 16px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0;
+    }
+
+    .kotak-total-bayar span {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teks-utama);
+    }
+
+    .kotak-total-bayar b {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--pink-gelap);
     }
 
     button {
       width: 100%;
-      background-color: #ea580c;
+      background: linear-gradient(135deg, var(--pink-utama), var(--pink-gelap));
       color: white;
       border: none;
-      padding: 12px;
+      padding: 13px;
       font-size: 15px;
-      font-weight: bold;
-      border-radius: 8px;
+      font-weight: 800;
+      border-radius: 16px;
       cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 12px rgba(244, 96, 131, 0.25);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    button:active {
+      transform: scale(0.98);
     }
 
     button:disabled {
-      background-color: #94a3b8;
+      background: #cbd5e1;
+      box-shadow: none;
       cursor: not-allowed;
     }
 
@@ -204,11 +400,12 @@
     }
 
     li {
-      background: #f8fafc;
-      border-left: 4px solid #ea580c;
-      padding: 12px;
+      background: #fff9fb;
+      border: 1.5px solid var(--pink-lembut);
+      border-left: 5px solid var(--pink-utama);
+      padding: 13px;
       margin-bottom: 10px;
-      border-radius: 8px;
+      border-radius: 16px;
       font-size: 14px;
     }
 
@@ -216,43 +413,38 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 8px;
+      margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px dashed #cbd5e1;
+      border-top: 1.5px dashed var(--pink-lembut);
     }
 
     .badge-status {
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 20px;
       font-size: 12px;
-      font-weight: bold;
+      font-weight: 800;
       cursor: pointer;
     }
 
     .status-belum {
-      background: #fee2e2;
-      color: #b91c1c;
+      background: #ffe4e6;
+      color: #be123c;
+      border: 1px solid #fecdd3;
     }
 
     .status-lunas {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .tombol-hapus {
-      width: auto;
-      background-color: #ef4444;
-      font-size: 12px;
-      padding: 4px 10px;
+      background: var(--mint-lembut);
+      color: var(--mint-teks);
+      border: 1px solid var(--mint-border);
     }
 
     .pesan-sukses {
       display: none;
-      background: #dcfce7;
-      border: 1px solid #86efac;
-      color: #166534;
+      background: var(--mint-lembut);
+      border: 1.5px solid var(--mint-border);
+      color: var(--mint-teks);
       padding: 14px;
-      border-radius: 10px;
+      border-radius: 16px;
       text-align: center;
       margin-top: 12px;
       font-size: 14px;
@@ -267,62 +459,104 @@
 
   <div class="wadah">
     <div class="header-atas">
-      <h2>🥟 Order Bundling</h2>
-      <button class="tombol-admin" id="btnMode" onclick="toggleAdmin()">🔒 Mode Admin</button>
+      <h2>🥟 Order Bundling ✨</h2>
+      <button class="tombol-admin" id="btnMode" onclick="toggleAdmin()">🔒 Admin</button>
     </div>
 
-    <!-- KARTU 1: KHUSUS ADMIN (TOTAL PRODUKSI DAPUR OTOMATIS) -->
+    <!-- ========================================== -->
+    <!-- BAGIAN KHUSUS ADMIN (TERSEMBUNYI UNTUK USER) -->
+    <!-- ========================================== -->
+
+    <!-- KARTU ADMIN 1: TOTAL PRODUKSI DAPUR -->
     <div class="kartu khusus-admin">
-      <h3>🔥 Total Bikin (Dapur Admin)</h3>
+      <h3>👩‍🍳 Total Bikin (Dapur Admin)</h3>
       <div class="grid-total" id="wadahTotalDapur"></div>
     </div>
 
-    <!-- KARTU 2: KHUSUS ADMIN (KELOLA VARIAN & PAKET) -->
+    <!-- KARTU ADMIN 2: EDIT HARGA, VARIAN & PAKET BUNDLING -->
     <div class="kartu khusus-admin">
-      <h3>⚙️ Kelola Varian & Paket</h3>
+      <h3>🎀 Kelola Menu, Harga & Bundling</h3>
       
-      <label>Tambah Varian Menu Baru</label>
-      <div class="baris-tambah">
-        <input type="text" id="inputVarianBaru" placeholder="Misal: Tahu Walik">
-        <button class="tombol-kecil" onclick="tambahVarian()">+ Varian</button>
-      </div>
-      <div class="wadah-tag" id="daftarTagVarian" style="margin-bottom: 15px;"></div>
+      <label style="color:var(--pink-gelap); margin-top:5px;">1. Daftar Varian & Harga Per Item</label>
+      <div id="listEditVarian"></div>
 
-      <label>Tambah Jenis Paket Bundling</label>
-      <div class="baris-tambah">
-        <input type="text" id="inputNamaPaket" placeholder="Nama (Misal: Bundling 5)">
-        <input type="number" id="inputIsiPaket" placeholder="Isi (5)" min="1" style="width: 85px;">
-        <button class="tombol-kecil" onclick="tambahPaket()">+ Paket</button>
+      <div style="background:var(--peach-lembut); padding:12px; border-radius:16px; border:1.5px dashed var(--peach-border); margin-bottom:16px;">
+        <small style="font-weight:800; color:#9c523b; display:block; margin-bottom:6px;">✨ Tambah Varian Baru</small>
+        <div class="baris-flex">
+          <input type="text" id="newVarianNama" placeholder="Nama (misal: Risol Mayo)">
+          <input type="number" id="newVarianHarga" placeholder="Harga (5000)" style="width:120px;">
+        </div>
+        <div class="baris-flex">
+          <input type="text" id="newVarianKet" placeholder="Keterangan singkat (opsional)" style="margin-bottom:0;">
+          <button class="tombol-kecil" onclick="tambahVarian()">+ Tambah</button>
+        </div>
       </div>
-      <div class="wadah-tag" id="daftarTagPaket"></div>
+
+      <label style="color:var(--mint-teks);">2. Daftar Paket Bundling & Harga Paket</label>
+      <div id="listEditPaket"></div>
+
+      <div style="background:var(--mint-lembut); padding:12px; border-radius:16px; border:1.5px dashed var(--mint-border);">
+        <small style="font-weight:800; color:var(--mint-teks); display:block; margin-bottom:6px;">🎁 Tambah Paket Bundling Baru</small>
+        <div class="baris-flex">
+          <input type="text" id="newPaketNama" placeholder="Nama (misal: Paket Hemat 3)">
+          <input type="number" id="newPaketIsi" placeholder="Isi (3)" min="0" style="width:85px;">
+        </div>
+        <div class="baris-flex">
+          <input type="number" id="newPaketHarga" placeholder="Harga Paket (misal: 13000)" style="margin-bottom:0;">
+          <button class="tombol-kecil" style="background:#52b788; box-shadow:none;" onclick="tambahPaket()">+ Paket</button>
+        </div>
+        <small style="color:var(--teks-sekunder); font-size:11px; display:block; margin-top:6px;">*Isi <b>0</b> dan Harga <b>0</b> jika ingin membuat mode Satuan/Bebas (hitung per item).</small>
+      </div>
     </div>
 
-    <!-- KARTU 3: FORM PEMESANAN (PEMBELI & ADMIN) -->
+    <!-- ========================================== -->
+    <!-- BAGIAN TAMPILAN USER (PEMBELI) & ADMIN      -->
+    <!-- ========================================== -->
+
+    <!-- KARTU KATALOG DAFTAR MENU & HARGA -->
+    <div class="kartu" id="kartuKatalogUser">
+      <h3>🌸 Daftar Menu & Harga</h3>
+      <div class="grid-katalog" id="wadahKatalogMenu"></div>
+      <div class="box-promo-paket">
+        <b>🎁 Pilihan Paket Bundling:</b>
+        <div id="wadahKatalogPaket"></div>
+      </div>
+    </div>
+
+    <!-- KARTU FORMAT ORDER -->
     <div class="kartu">
-      <h3 id="judulForm">🛒 Form Pemesanan</h3>
+      <h3 id="judulForm">🛍️ Format Order</h3>
       
-      <label>Nama Pembeli</label>
-      <input type="text" id="nama" placeholder="Masukkan nama kamu...">
+      <label>Nama Pemesan</label>
+      <input type="text" id="nama" placeholder="Masukkan nama kamu ya...">
+
+      <label>No. WhatsApp / Catatan (Opsional)</label>
+      <input type="text" id="catatan" placeholder="Contoh: 0812xxx / Saus dipisah">
 
       <label>Pilih Jenis Paket</label>
-      <select id="pilihPaket" onchange="updateInfoKuota()"></select>
+      <select id="pilihPaket" onchange="hitungOtomatis()"></select>
 
       <div class="info-kuota" id="infoKuota">Memuat data menu...</div>
 
       <label>Rincian Varian</label>
       <div id="wadahInputVarian"></div>
 
-      <button id="btnKirim" onclick="simpanPesanan()">✅ Kirim Pesanan</button>
+      <div class="kotak-total-bayar">
+        <span>Estimasi Total Bayar:</span>
+        <b id="tampilTotalHarga">Rp 0</b>
+      </div>
+
+      <button id="btnKirim" onclick="simpanPesanan()">💖 Kirim Orderan</button>
 
       <div class="pesan-sukses" id="notifSukses">
-        🎉 <b>Pesanan berhasil terkirim!</b><br>
-        Terima kasih sudah memesan.
+        🎉 <b>Yeay! Orderan berhasil terkirim!</b><br>
+        Terima kasih, pesanan kamu sedang disiapkan ya 💕
       </div>
     </div>
 
-    <!-- KARTU 4: KHUSUS ADMIN (DAFTAR PESANAN MASUK) -->
+    <!-- KARTU ADMIN 3: DAFTAR PESANAN MASUK -->
     <div class="kartu khusus-admin">
-      <h3>📋 Daftar Pesanan Masuk (Live)</h3>
+      <h3>💌 Daftar Pesanan Masuk (Live)</h3>
       <ul id="daftarPesanan"></ul>
     </div>
   </div>
@@ -335,7 +569,7 @@
     const PIN_ADMIN = "1234"; // Ubah PIN admin di sini jika perlu
     let isAdmin = false;
 
-    // KONFIGURASI FIREBASE KAMU
+    // KONFIGURASI FIREBASE
     const firebaseConfig = {
       apiKey: "AIzaSyAWe8AV2WoQ0D-X9RMZeTVjX3JeZJQVzQ",
       authDomain: "catatan-order-5e2a2.firebaseapp.com",
@@ -350,151 +584,232 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    // DATA REAL-TIME DARI CLOUD
-    let varianMenu = ["Risol Ayam", "Risol Mayo", "Dimsum"];
-    let daftarPaket = [
-      { nama: "Bundling 3", isi: 3 },
-      { nama: "Satuan / Bebas", isi: 0 }
+    // DATA DEFAULT
+    let varianMenu = [
+      { nama: "Risol Ayam", harga: 5000, ket: "Isi suwir ayam gurih" },
+      { nama: "Risol Mayo", harga: 5000, ket: "Smoked beef, telur & mayo" },
+      { nama: "Dimsum", harga: 4000, ket: "Ayam udang + saus mentai/chili" }
     ];
+
+    let daftarPaket = [
+      { nama: "Bundling 3", isi: 3, harga: 13000 },
+      { nama: "Satuan / Bebas", isi: 0, harga: 0 }
+    ];
+
     let dataPesanan = {};
 
-    // 1. DENGARKAN PERUBAHAN VARIAN MENU SECARA LIVE
+    function formatRupiah(angka) {
+      return "Rp " + Number(angka || 0).toLocaleString("id-ID");
+    }
+
+    // 1. SINKRONISASI VARIAN MENU DARI FIREBASE
     db.ref("pengaturan/varian").on("value", (snapshot) => {
       const val = snapshot.val();
       if (val && val.length > 0) {
-        varianMenu = val;
+        varianMenu = val.map(item => {
+          if (typeof item === "string") return { nama: item, harga: 5000, ket: "" };
+          return item;
+        });
       } else {
         db.ref("pengaturan/varian").set(varianMenu);
       }
-      renderFormDanPengaturan();
-      renderPesananDanDapur();
+      renderSemuaTampilan();
     });
 
-    // 2. DENGARKAN PERUBAHAN JENIS PAKET SECARA LIVE
+    // 2. SINKRONISASI PAKET BUNDLING DARI FIREBASE
     db.ref("pengaturan/paket").on("value", (snapshot) => {
       const val = snapshot.val();
       if (val && val.length > 0) {
-        daftarPaket = val;
+        daftarPaket = val.map(p => ({
+          nama: p.nama,
+          isi: Number(p.isi || 0),
+          harga: Number(p.harga || 0)
+        }));
       } else {
         db.ref("pengaturan/paket").set(daftarPaket);
       }
-      renderFormDanPengaturan();
+      renderSemuaTampilan();
     });
 
-    // 3. DENGARKAN PESANAN MASUK SECARA LIVE (REAL-TIME)
+    // 3. SINKRONISASI PESANAN LIVE DARI FIREBASE
     db.ref("pesanan").on("value", (snapshot) => {
       dataPesanan = snapshot.val() || {};
       renderPesananDanDapur();
     });
 
+    // --- TOGGLE MODE USER VS ADMIN ---
     function toggleAdmin() {
       if (!isAdmin) {
         let inputPin = prompt("Masukkan PIN Admin:");
         if (inputPin === PIN_ADMIN) {
           isAdmin = true;
-          aturTampilan();
+          aturTampilanMode();
         } else if (inputPin !== null) {
           alert("PIN salah!");
         }
       } else {
         isAdmin = false;
-        aturTampilan();
+        aturTampilanMode();
       }
     }
 
-    function aturTampilan() {
+    function aturTampilanMode() {
       let elemenAdmin = document.querySelectorAll(".khusus-admin");
+      let katalogUser = document.getElementById("kartuKatalogUser");
+
       if (isAdmin) {
         elemenAdmin.forEach(el => el.style.display = "block");
-        document.getElementById("btnMode").innerText = "🔓 Keluar Admin";
-        document.getElementById("judulForm").innerText = "📝 Input Pesanan (Admin)";
+        katalogUser.style.display = "none";
+        document.getElementById("btnMode").innerText = "👤 Mode Pembeli";
+        document.getElementById("judulForm").innerText = "📝 Input Order Manual (Admin)";
         document.getElementById("notifSukses").style.display = "none";
       } else {
         elemenAdmin.forEach(el => el.style.display = "none");
-        document.getElementById("btnMode").innerText = "🔒 Mode Admin";
-        document.getElementById("judulForm").innerText = "🛒 Form Pemesanan";
+        katalogUser.style.display = "block";
+        document.getElementById("btnMode").innerText = "🔒 Admin";
+        document.getElementById("judulForm").innerText = "🛍️ Format Order";
       }
     }
 
-    // --- KELOLA VARIAN MENU (SIMPAN KE FIREBASE) ---
-    function tambahVarian() {
-      let namaBaru = document.getElementById("inputVarianBaru").value.trim();
-      if (!namaBaru) return alert("Ketik nama varian baru dulu!");
-      if (varianMenu.includes(namaBaru)) return alert("Varian ini sudah ada!");
-
-      varianMenu.push(namaBaru);
-      db.ref("pengaturan/varian").set(varianMenu);
-      document.getElementById("inputVarianBaru").value = "";
+    // --- TOMBOL + DAN - UNTUK JUMLAH VARIAN ---
+    function ubahQty(idx, delta) {
+      let inputEl = document.getElementById(`input-varian-${idx}`);
+      if (!inputEl) return;
+      let nilaiBaru = Math.max(0, Number(inputEl.value || 0) + delta);
+      inputEl.value = nilaiBaru;
+      hitungOtomatis();
     }
 
-    function hapusVarian(index) {
+    // --- AKSI ADMIN: KELOLA VARIAN & HARGA PER ITEM ---
+    function tambahVarian() {
+      let nama = document.getElementById("newVarianNama").value.trim();
+      let harga = Number(document.getElementById("newVarianHarga").value);
+      let ket = document.getElementById("newVarianKet").value.trim();
+
+      if (!nama) return alert("Isi nama varian dulu!");
+      if (harga <= 0) return alert("Isi harga per item dengan benar!");
+
+      varianMenu.push({ nama, harga, ket });
+      db.ref("pengaturan/varian").set(varianMenu);
+
+      document.getElementById("newVarianNama").value = "";
+      document.getElementById("newVarianHarga").value = "";
+      document.getElementById("newVarianKet").value = "";
+    }
+
+    function simpanEditVarian(idx) {
+      let nama = document.getElementById(`edit-v-nama-${idx}`).value.trim();
+      let harga = Number(document.getElementById(`edit-v-harga-${idx}`).value);
+      let ket = document.getElementById(`edit-v-ket-${idx}`).value.trim();
+
+      if (!nama) return alert("Nama varian tidak boleh kosong!");
+      varianMenu[idx] = { nama, harga, ket };
+      db.ref("pengaturan/varian").set(varianMenu).then(() => {
+        alert("✨ Perubahan menu & harga tersimpan!");
+      });
+    }
+
+    function hapusVarian(idx) {
       if (varianMenu.length <= 1) return alert("Minimal harus ada 1 varian menu!");
-      if (confirm(`Hapus varian "${varianMenu[index]}"?`)) {
-        varianMenu.splice(index, 1);
+      if (confirm(`Hapus varian "${varianMenu[idx].nama}"?`)) {
+        varianMenu.splice(idx, 1);
         db.ref("pengaturan/varian").set(varianMenu);
       }
     }
 
-    // --- KELOLA JENIS PAKET (SIMPAN KE FIREBASE) ---
+    // --- AKSI ADMIN: KELOLA PAKET BUNDLING & HARGA PAKET ---
     function tambahPaket() {
-      let namaPaket = document.getElementById("inputNamaPaket").value.trim();
-      let isiPaket = Number(document.getElementById("inputIsiPaket").value);
-      if (!namaPaket) return alert("Ketik nama paket dulu!");
+      let nama = document.getElementById("newPaketNama").value.trim();
+      let isi = Number(document.getElementById("newPaketIsi").value || 0);
+      let harga = Number(document.getElementById("newPaketHarga").value || 0);
 
-      daftarPaket.push({ nama: namaPaket, isi: isiPaket });
+      if (!nama) return alert("Isi nama paket dulu!");
+
+      daftarPaket.push({ nama, isi, harga });
       db.ref("pengaturan/paket").set(daftarPaket);
-      document.getElementById("inputNamaPaket").value = "";
-      document.getElementById("inputIsiPaket").value = "";
+
+      document.getElementById("newPaketNama").value = "";
+      document.getElementById("newPaketIsi").value = "";
+      document.getElementById("newPaketHarga").value = "";
     }
 
-    function hapusPaket(index) {
+    function simpanEditPaket(idx) {
+      let nama = document.getElementById(`edit-p-nama-${idx}`).value.trim();
+      let isi = Number(document.getElementById(`edit-p-isi-${idx}`).value || 0);
+      let harga = Number(document.getElementById(`edit-p-harga-${idx}`).value || 0);
+
+      if (!nama) return alert("Nama paket tidak boleh kosong!");
+      daftarPaket[idx] = { nama, isi, harga };
+      db.ref("pengaturan/paket").set(daftarPaket).then(() => {
+        alert("✨ Perubahan paket bundling tersimpan!");
+      });
+    }
+
+    function hapusPaket(idx) {
       if (daftarPaket.length <= 1) return alert("Minimal harus ada 1 jenis paket!");
-      if (confirm(`Hapus paket "${daftarPaket[index].nama}"?`)) {
-        daftarPaket.splice(index, 1);
+      if (confirm(`Hapus paket "${daftarPaket[idx].nama}"?`)) {
+        daftarPaket.splice(idx, 1);
         db.ref("pengaturan/paket").set(daftarPaket);
       }
     }
 
-    // --- UPDATE INFO KUOTA & HITUNG JUMLAH PAKET OTOMATIS ---
-    function updateInfoKuota() {
+    // --- HITUNG KUOTA BUNDLING & ESTIMASI HARGA OTOMATIS ---
+    function hitungOtomatis() {
       let selectEl = document.getElementById("pilihPaket");
-      if (!selectEl || daftarPaket.length === 0) return;
+      if (!selectEl || daftarPaket.length === 0) return 0;
 
       let indexPaket = selectEl.value || 0;
       let paketDipilih = daftarPaket[indexPaket];
       let infoBox = document.getElementById("infoKuota");
+      let totalHargaEl = document.getElementById("tampilTotalHarga");
 
-      let totalKetik = 0;
-      varianMenu.forEach((_, idx) => {
+      let totalQty = 0;
+      let totalHargaSatuan = 0;
+
+      varianMenu.forEach((v, idx) => {
         let inputEl = document.getElementById(`input-varian-${idx}`);
-        if (inputEl) totalKetik += Number(inputEl.value || 0);
+        let qty = inputEl ? Number(inputEl.value || 0) : 0;
+        totalQty += qty;
+        totalHargaSatuan += qty * v.harga;
       });
 
-      if (paketDipilih.isi > 0) {
-        let jmlPaket = Math.floor(totalKetik / paketDipilih.isi);
-        let sisa = totalKetik % paketDipilih.isi;
+      let totalBayarFinal = 0;
 
-        if (totalKetik > 0 && sisa === 0) {
-          infoBox.style.background = "#dcfce7";
-          infoBox.style.color = "#166534";
-          infoBox.innerText = `✅ Pas! Terhitung ${jmlPaket} Paket ${paketDipilih.nama} (${totalKetik} item)`;
+      if (paketDipilih.isi > 0) {
+        let jmlPaket = Math.floor(totalQty / paketDipilih.isi);
+        let sisa = totalQty % paketDipilih.isi;
+
+        if (totalQty > 0 && sisa === 0) {
+          totalBayarFinal = jmlPaket * paketDipilih.harga;
+          infoBox.style.background = "var(--mint-lembut)";
+          infoBox.style.color = "var(--mint-teks)";
+          infoBox.style.borderColor = "var(--mint-border)";
+          infoBox.innerText = `✅ Pas! Terhitung ${jmlPaket}x ${paketDipilih.nama} (${totalQty} pcs)`;
         } else {
           let kurangnya = paketDipilih.isi - sisa;
-          infoBox.style.background = "#eff6ff";
-          infoBox.style.color = "#1d4ed8";
-          infoBox.innerText = `Kelipatan ${paketDipilih.isi} item • Terpilih: ${totalKetik} item (kurang ${kurangnya} item untuk jadi ${jmlPaket + 1} paket)`;
+          totalBayarFinal = jmlPaket * paketDipilih.harga;
+          infoBox.style.background = "var(--lavender-lembut)";
+          infoBox.style.color = "var(--lavender-teks)";
+          infoBox.style.borderColor = "#e9d5ff";
+          infoBox.innerText = `Kelipatan ${paketDipilih.isi} pcs • Terpilih: ${totalQty} pcs (kurang ${kurangnya} pcs lagi)`;
         }
       } else {
-        infoBox.style.background = "#eff6ff";
-        infoBox.style.color = "#1d4ed8";
-        infoBox.innerText = `Paket Bebas (Terpilih: ${totalKetik} item)`;
+        totalBayarFinal = totalHargaSatuan;
+        infoBox.style.background = "var(--lavender-lembut)";
+        infoBox.style.color = "var(--lavender-teks)";
+        infoBox.style.borderColor = "#e9d5ff";
+        infoBox.innerText = `Satuan / Bebas (Terpilih: ${totalQty} pcs)`;
       }
+
+      totalHargaEl.innerText = formatRupiah(totalBayarFinal);
+      return totalBayarFinal;
     }
 
-    // --- KIRIM PESANAN KE FIREBASE ---
+    // --- KIRIM ORDERAN KE FIREBASE ---
     function simpanPesanan() {
       let nama = document.getElementById("nama").value.trim();
-      if (!nama) return alert("Nama pembeli diisi dulu ya!");
+      let catatan = document.getElementById("catatan").value.trim();
+      if (!nama) return alert("Nama pemesan diisi dulu ya!");
 
       let indexPaket = document.getElementById("pilihPaket").value;
       let paketDipilih = daftarPaket[indexPaket];
@@ -502,10 +817,10 @@
       let rincianItem = {};
       let totalItem = 0;
 
-      varianMenu.forEach((namaVarian, idx) => {
+      varianMenu.forEach((v, idx) => {
         let jml = Number(document.getElementById(`input-varian-${idx}`).value || 0);
         if (jml > 0) {
-          rincianItem[namaVarian] = jml;
+          rincianItem[v.nama] = jml;
           totalItem += jml;
         }
       });
@@ -515,46 +830,49 @@
       let labelPaketFinal = paketDipilih.nama;
       if (paketDipilih.isi > 0) {
         if (totalItem % paketDipilih.isi !== 0) {
-          return alert(`Untuk ${paketDipilih.nama}, total item harus kelipatan ${paketDipilih.isi} pcs (contoh: ${paketDipilih.isi}, ${paketDipilih.isi * 2}, ${paketDipilih.isi * 3} pcs)!`);
+          return alert(`Untuk ${paketDipilih.nama}, total item harus kelipatan ${paketDipilih.isi} pcs!`);
         }
         let jumlahPaket = totalItem / paketDipilih.isi;
         labelPaketFinal = `${jumlahPaket}x ${paketDipilih.nama}`;
       }
 
+      let totalHarga = hitungOtomatis();
+
       let btn = document.getElementById("btnKirim");
       btn.disabled = true;
-      btn.innerText = "Mengirim pesanan...";
+      btn.innerText = "Mengirim orderan...";
 
-      // Push data ke Firebase Realtime Database
       db.ref("pesanan").push({
         nama: nama,
+        catatan: catatan,
         paket: labelPaketFinal,
         items: rincianItem,
+        totalHarga: totalHarga,
         status: "Belum Bayar",
         waktu: Date.now()
       }).then(() => {
         btn.disabled = false;
-        btn.innerText = "✅ Kirim Pesanan";
+        btn.innerText = "💖 Kirim Orderan";
 
         document.getElementById("nama").value = "";
+        document.getElementById("catatan").value = "";
         varianMenu.forEach((_, idx) => {
           document.getElementById(`input-varian-${idx}`).value = 0;
         });
-        updateInfoKuota();
+        hitungOtomatis();
 
         if (!isAdmin) {
           let notif = document.getElementById("notifSukses");
           notif.style.display = "block";
-          setTimeout(() => { notif.style.display = "none"; }, 4000);
+          setTimeout(() => { notif.style.display = "none"; }, 4500);
         }
       }).catch((err) => {
         btn.disabled = false;
-        btn.innerText = "✅ Kirim Pesanan";
-        alert("Gagal mengirim pesanan: " + err.message);
+        btn.innerText = "💖 Kirim Orderan";
+        alert("Gagal mengirim orderan: " + err.message);
       });
     }
 
-    // --- GANTI STATUS LUNAS / BELUM BAYAR DI FIREBASE ---
     function gantiStatus(idPesanan, statusSekarang) {
       let statusBaru = (statusSekarang === "Belum Bayar") ? "Lunas" : "Belum Bayar";
       db.ref("pesanan/" + idPesanan + "/status").set(statusBaru);
@@ -566,37 +884,98 @@
       }
     }
 
-    // --- RENDER FORM & PENGATURAN ---
-    function renderFormDanPengaturan() {
-      let tagVarianHTML = "";
+    // --- RENDER SEMUA TAMPILAN ---
+    function renderSemuaTampilan() {
+      let katalogMenuHTML = "";
       let formVarianHTML = "";
+      let adminVarianHTML = "";
+
       varianMenu.forEach((v, idx) => {
-        tagVarianHTML += `<span class="tag-item">${v} <span class="tag-hapus" onclick="hapusVarian(${idx})">×</span></span>`;
+        // 1. Katalog User
+        katalogMenuHTML += `
+          <div class="kartu-menu">
+            <b>${v.nama}</b>
+            <span class="harga-menu">${formatRupiah(v.harga)} / pcs</span>
+            <small>${v.ket || "Varian favorit ✨"}</small>
+          </div>`;
+
+        // 2. Form Order User & Admin dengan tombol - dan +
         formVarianHTML += `
           <div class="baris-varian">
-            <span>${v}</span>
-            <input type="number" id="input-varian-${idx}" value="0" min="0" oninput="updateInfoKuota()">
+            <div class="info-varian-order">
+              <b>${v.nama}</b>
+              <small>${formatRupiah(v.harga)} / pcs</small>
+            </div>
+            <div class="kontrol-qty">
+              <button type="button" class="btn-qty" onclick="ubahQty(${idx}, -1)">−</button>
+              <input type="number" id="input-varian-${idx}" value="0" min="0" oninput="hitungOtomatis()">
+              <button type="button" class="btn-qty" onclick="ubahQty(${idx}, 1)">+</button>
+            </div>
+          </div>`;
+
+        // 3. Panel Edit Admin
+        adminVarianHTML += `
+          <div class="baris-admin-item">
+            <div class="baris-flex">
+              <input type="text" id="edit-v-nama-${idx}" value="${v.nama}" placeholder="Nama Varian">
+              <input type="number" id="edit-v-harga-${idx}" value="${v.harga}" placeholder="Harga" style="width:110px;">
+            </div>
+            <div class="baris-flex">
+              <input type="text" id="edit-v-ket-${idx}" value="${v.ket || ""}" placeholder="Keterangan menu" style="margin-bottom:0;">
+              <button class="tombol-simpan-mini" onclick="simpanEditVarian(${idx})">Simpan</button>
+              <button class="tombol-hapus-mini" onclick="hapusVarian(${idx})">Hapus</button>
+            </div>
           </div>`;
       });
-      document.getElementById("daftarTagVarian").innerHTML = tagVarianHTML;
-      document.getElementById("wadahInputVarian").innerHTML = formVarianHTML;
 
-      let tagPaketHTML = "";
+      document.getElementById("wadahKatalogMenu").innerHTML = katalogMenuHTML;
+      document.getElementById("wadahInputVarian").innerHTML = formVarianHTML;
+      document.getElementById("listEditVarian").innerHTML = adminVarianHTML;
+
+      let katalogPaketHTML = "";
       let selectPaketHTML = "";
+      let adminPaketHTML = "";
+
       daftarPaket.forEach((p, idx) => {
-        let labelIsi = p.isi > 0 ? `${p.isi} item` : "Bebas";
-        tagPaketHTML += `<span class="tag-item">${p.nama} (${labelIsi}) <span class="tag-hapus" onclick="hapusPaket(${idx})">×</span></span>`;
-        selectPaketHTML += `<option value="${idx}">${p.nama} (${labelIsi})</option>`;
+        let infoPaket = p.isi > 0 ? `Isi ${p.isi} pcs — <b>${formatRupiah(p.harga)}</b>` : "Hitung harga per item";
+
+        // 1. Katalog Promo Paket User
+        katalogPaketHTML += `
+          <div class="item-promo">
+            <span>${p.nama}</span>
+            <span>${infoPaket}</span>
+          </div>`;
+
+        // 2. Dropdown Pilihan Paket
+        let labelDropdown = p.isi > 0 ? `${p.nama} (${p.isi} pcs - ${formatRupiah(p.harga)})` : `${p.nama} (Harga Satuan)`;
+        selectPaketHTML += `<option value="${idx}">${labelDropdown}</option>`;
+
+        // 3. Panel Edit Paket Admin
+        adminPaketHTML += `
+          <div class="baris-admin-item">
+            <div class="baris-flex">
+              <input type="text" id="edit-p-nama-${idx}" value="${p.nama}" placeholder="Nama Paket">
+              <input type="number" id="edit-p-isi-${idx}" value="${p.isi}" placeholder="Isi" style="width:70px;" title="Jumlah isi item">
+              <input type="number" id="edit-p-harga-${idx}" value="${p.harga}" placeholder="Harga" style="width:105px;" title="Harga Paket">
+            </div>
+            <div class="baris-flex" style="justify-content:flex-end;">
+              <button class="tombol-simpan-mini" onclick="simpanEditPaket(${idx})">Simpan</button>
+              <button class="tombol-hapus-mini" onclick="hapusPaket(${idx})">Hapus</button>
+            </div>
+          </div>`;
       });
-      document.getElementById("daftarTagPaket").innerHTML = tagPaketHTML;
+
+      document.getElementById("wadahKatalogPaket").innerHTML = katalogPaketHTML;
       document.getElementById("pilihPaket").innerHTML = selectPaketHTML;
-      updateInfoKuota();
+      document.getElementById("listEditPaket").innerHTML = adminPaketHTML;
+
+      hitungOtomatis();
+      renderPesananDanDapur();
     }
 
-    // --- RENDER PESANAN MASUK & TOTAL PRODUKSI DAPUR ---
     function renderPesananDanDapur() {
       let totalPerVarian = {};
-      varianMenu.forEach(v => totalPerVarian[v] = 0);
+      varianMenu.forEach(v => totalPerVarian[v.nama] = 0);
 
       let listPesananHTML = "";
       let keys = Object.keys(dataPesanan);
@@ -611,20 +990,30 @@
         }
 
         let kelasBadge = order.status === "Lunas" ? "status-lunas" : "status-belum";
+        let infoCatatan = order.catatan ? `<div style="font-size:12px; color:var(--teks-sekunder); margin-top:3px;">📝 ${order.catatan}</div>` : "";
+        let infoTotal = order.totalHarga ? `<span style="font-weight:800; color:var(--pink-gelap);">${formatRupiah(order.totalHarga)}</span>` : "";
+
         listPesananHTML += `
           <li>
-            <b>${order.nama}</b> <small style="color:#64748b;">(${order.paket})</small><br>
-            <div style="margin-top:4px;">${teksRincian.join(" • ")}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <b style="font-size:15px;">${order.nama}</b>
+              ${infoTotal}
+            </div>
+            <small style="color:var(--lavender-teks); font-weight:700;">Paket: ${order.paket}</small>
+            ${infoCatatan}
+            <div style="margin-top:6px; background:white; padding:7px 10px; border-radius:10px; border:1px solid var(--pink-lembut);">
+              ${teksRincian.join(" • ")}
+            </div>
             <div class="baris-aksi-list">
-              <span class="badge-status ${kelasBadge}" onclick="gantiStatus('${id}', '${order.status}')" title="Klik untuk ubah status">
+              <span class="badge-status ${kelasBadge}" onclick="gantiStatus('${id}', '${order.status}')">
                 ${order.status} ↻
               </span>
-              <button class="tombol-hapus" onclick="hapusPesanan('${id}')">Hapus</button>
+              <button class="tombol-hapus-mini" onclick="hapusPesanan('${id}')">Hapus</button>
             </div>
           </li>`;
       });
 
-      document.getElementById("daftarPesanan").innerHTML = listPesananHTML || "<p style='color:#94a3b8; font-size:13px;'>Belum ada pesanan masuk.</p>";
+      document.getElementById("daftarPesanan").innerHTML = listPesananHTML || "<p style='color:var(--teks-sekunder); font-size:13px; text-align:center;'>Belum ada pesanan masuk nih 🌸</p>";
 
       let totalDapurHTML = "";
       for (let namaVarian in totalPerVarian) {
