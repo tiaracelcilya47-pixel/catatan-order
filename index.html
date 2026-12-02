@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catat Order</title>
+</head>
+<body>
+
+  <h2>Input Pesanan Bundling</h2>
+  
+  <label>Nama Pembeli:</label><br>
+  <input type="text" id="nama" placeholder="Ketik nama..."><br><br>
+
+  <label>Risol Ayam:</label><br>
+  <input type="number" id="ayam" value="0" min="0"><br><br>
+
+  <label>Risol Mayo:</label><br>
+  <input type="number" id="mayo" value="0" min="0"><br><br>
+
+  <label>Dimsum:</label><br>
+  <input type="number" id="dimsum" value="0" min="0"><br><br>
+
+  <button onclick="tambahPesanan()">Simpan Pesanan</button>
+
+  <hr>
+
+  <h3>Total Produksi Dapur:</h3>
+  <p>Total Risol Ayam: <b id="totalAyam">0</b></p>
+  <p>Total Risol Mayo: <b id="totalMayo">0</b></p>
+  <p>Total Dimsum: <b id="totalDimsum">0</b></p>
+
+  <h3>Daftar Pembeli:</h3>
+  <ul id="daftarPesanan"></ul>
+
+  <script>
+    let sumAyam = 0;
+    let sumMayo = 0;
+    let sumDimsum = 0;
+
+    function tambahPesanan() {
+      let nama = document.getElementById("nama").value;
+      let jmlAyam = Number(document.getElementById("ayam").value);
+      let jmlMayo = Number(document.getElementById("mayo").value);
+      let jmlDimsum = Number(document.getElementById("dimsum").value);
+
+      sumAyam = sumAyam + jmlAyam;
+      sumMayo = sumMayo + jmlMayo;
+      sumDimsum = sumDimsum + jmlDimsum;
+
+      document.getElementById("totalAyam").innerText = sumAyam;
+      document.getElementById("totalMayo").innerText = sumMayo;
+      document.getElementById("totalDimsum").innerText = sumDimsum;
+
+      let listBaru = document.createElement("li");
+      listBaru.innerText = nama + " -> Ayam: " + jmlAyam + ", Mayo: " + jmlMayo + ", Dimsum: " + jmlDimsum;
+      document.getElementById("daftarPesanan").appendChild(listBaru);
+
+      document.getElementById("nama").value = "";
+      document.getElementById("ayam").value = 0;
+      document.getElementById("mayo").value = 0;
+      document.getElementById("dimsum").value = 0;
+    }
+  </script>
+
+</body>
+</html>
