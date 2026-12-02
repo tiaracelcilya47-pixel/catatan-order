@@ -192,6 +192,11 @@
       cursor: pointer;
     }
 
+    button:disabled {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+    }
+
     ul {
       list-style: none;
       padding: 0;
@@ -302,40 +307,85 @@
       <label>Pilih Jenis Paket</label>
       <select id="pilihPaket" onchange="updateInfoKuota()"></select>
 
-      <div class="info-kuota" id="infoKuota">Pilih rincian item di bawah</div>
+      <div class="info-kuota" id="infoKuota">Memuat data menu...</div>
 
       <label>Rincian Varian</label>
       <div id="wadahInputVarian"></div>
 
-      <button onclick="simpanPesanan()">✅ Kirim Pesanan</button>
+      <button id="btnKirim" onclick="simpanPesanan()">✅ Kirim Pesanan</button>
 
       <div class="pesan-sukses" id="notifSukses">
-        🎉 <b>Pesanan berhasil dicatat!</b><br>
+        🎉 <b>Pesanan berhasil terkirim!</b><br>
         Terima kasih sudah memesan.
       </div>
     </div>
 
     <!-- KARTU 4: KHUSUS ADMIN (DAFTAR PESANAN MASUK) -->
     <div class="kartu khusus-admin">
-      <h3>📋 Daftar Pesanan Masuk</h3>
+      <h3>📋 Daftar Pesanan Masuk (Live)</h3>
       <ul id="daftarPesanan"></ul>
     </div>
   </div>
+
+  <!-- FIREBASE SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 
   <script>
     const PIN_ADMIN = "1234"; // Ubah PIN admin di sini jika perlu
     let isAdmin = false;
 
-    // 1. DATA TERSIMPAN (Varian, Paket, dan Pesanan)
-    let varianMenu = JSON.parse(localStorage.getItem("dataVarian")) || ["Risol Ayam", "Risol Mayo", "Dimsum"];
-    let daftarPaket = JSON.parse(localStorage.getItem("dataPaket")) || [
+    // KONFIGURASI FIREBASE KAMU
+    const firebaseConfig = {
+      apiKey: "AIzaSyAWe8AV2WoQ0D-X9RMZeTVjX3JeZJQVzQ",
+      authDomain: "catatan-order-5e2a2.firebaseapp.com",
+      databaseURL: "https://catatan-order-5e2a2-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "catatan-order-5e2a2",
+      storageBucket: "catatan-order-5e2a2.firebasestorage.app",
+      messagingSenderId: "978091065195",
+      appId: "1:978091065195:web:439b730673a33f5bc3d62e",
+      measurementId: "G-C9L04PCE3X"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // DATA REAL-TIME DARI CLOUD
+    let varianMenu = ["Risol Ayam", "Risol Mayo", "Dimsum"];
+    let daftarPaket = [
       { nama: "Bundling 3", isi: 3 },
       { nama: "Satuan / Bebas", isi: 0 }
     ];
-    let dataPesanan = JSON.parse(localStorage.getItem("daftarOrder")) || [];
+    let dataPesanan = {};
 
-    // Render seluruh komponen saat web dibuka
-    renderSemua();
+    // 1. DENGARKAN PERUBAHAN VARIAN MENU SECARA LIVE
+    db.ref("pengaturan/varian").on("value", (snapshot) => {
+      const val = snapshot.val();
+      if (val && val.length > 0) {
+        varianMenu = val;
+      } else {
+        db.ref("pengaturan/varian").set(varianMenu);
+      }
+      renderFormDanPengaturan();
+      renderPesananDanDapur();
+    });
+
+    // 2. DENGARKAN PERUBAHAN JENIS PAKET SECARA LIVE
+    db.ref("pengaturan/paket").on("value", (snapshot) => {
+      const val = snapshot.val();
+      if (val && val.length > 0) {
+        daftarPaket = val;
+      } else {
+        db.ref("pengaturan/paket").set(daftarPaket);
+      }
+      renderFormDanPengaturan();
+    });
+
+    // 3. DENGARKAN PESANAN MASUK SECARA LIVE (REAL-TIME)
+    db.ref("pesanan").on("value", (snapshot) => {
+      dataPesanan = snapshot.val() || {};
+      renderPesananDanDapur();
+    });
 
     function toggleAdmin() {
       if (!isAdmin) {
@@ -366,58 +416,58 @@
       }
     }
 
-    // --- KELOLA VARIAN MENU ---
+    // --- KELOLA VARIAN MENU (SIMPAN KE FIREBASE) ---
     function tambahVarian() {
       let namaBaru = document.getElementById("inputVarianBaru").value.trim();
       if (!namaBaru) return alert("Ketik nama varian baru dulu!");
       if (varianMenu.includes(namaBaru)) return alert("Varian ini sudah ada!");
 
       varianMenu.push(namaBaru);
-      localStorage.setItem("dataVarian", JSON.stringify(varianMenu));
+      db.ref("pengaturan/varian").set(varianMenu);
       document.getElementById("inputVarianBaru").value = "";
-      renderSemua();
     }
 
     function hapusVarian(index) {
       if (varianMenu.length <= 1) return alert("Minimal harus ada 1 varian menu!");
       if (confirm(`Hapus varian "${varianMenu[index]}"?`)) {
         varianMenu.splice(index, 1);
-        localStorage.setItem("dataVarian", JSON.stringify(varianMenu));
-        renderSemua();
+        db.ref("pengaturan/varian").set(varianMenu);
       }
     }
 
-    // --- KELOLA JENIS PAKET ---
+    // --- KELOLA JENIS PAKET (SIMPAN KE FIREBASE) ---
     function tambahPaket() {
       let namaPaket = document.getElementById("inputNamaPaket").value.trim();
       let isiPaket = Number(document.getElementById("inputIsiPaket").value);
       if (!namaPaket) return alert("Ketik nama paket dulu!");
 
       daftarPaket.push({ nama: namaPaket, isi: isiPaket });
-      localStorage.setItem("dataPaket", JSON.stringify(daftarPaket));
+      db.ref("pengaturan/paket").set(daftarPaket);
       document.getElementById("inputNamaPaket").value = "";
       document.getElementById("inputIsiPaket").value = "";
-      renderSemua();
     }
 
     function hapusPaket(index) {
       if (daftarPaket.length <= 1) return alert("Minimal harus ada 1 jenis paket!");
       if (confirm(`Hapus paket "${daftarPaket[index].nama}"?`)) {
         daftarPaket.splice(index, 1);
-        localStorage.setItem("dataPaket", JSON.stringify(daftarPaket));
-        renderSemua();
+        db.ref("pengaturan/paket").set(daftarPaket);
       }
     }
 
     // --- UPDATE INFO KUOTA & HITUNG JUMLAH PAKET OTOMATIS ---
     function updateInfoKuota() {
-      let indexPaket = document.getElementById("pilihPaket").value;
+      let selectEl = document.getElementById("pilihPaket");
+      if (!selectEl || daftarPaket.length === 0) return;
+
+      let indexPaket = selectEl.value || 0;
       let paketDipilih = daftarPaket[indexPaket];
       let infoBox = document.getElementById("infoKuota");
 
       let totalKetik = 0;
       varianMenu.forEach((_, idx) => {
-        totalKetik += Number(document.getElementById(`input-varian-${idx}`).value || 0);
+        let inputEl = document.getElementById(`input-varian-${idx}`);
+        if (inputEl) totalKetik += Number(inputEl.value || 0);
       });
 
       if (paketDipilih.isi > 0) {
@@ -441,7 +491,7 @@
       }
     }
 
-    // --- SIMPAN PESANAN ---
+    // --- KIRIM PESANAN KE FIREBASE ---
     function simpanPesanan() {
       let nama = document.getElementById("nama").value.trim();
       if (!nama) return alert("Nama pembeli diisi dulu ya!");
@@ -462,7 +512,6 @@
 
       if (totalItem === 0) return alert("Pilih minimal 1 item dulu ya!");
 
-      // Validasi kelipatan & hitung otomatis jumlah paket bundling
       let labelPaketFinal = paketDipilih.nama;
       if (paketDipilih.isi > 0) {
         if (totalItem % paketDipilih.isi !== 0) {
@@ -472,48 +521,53 @@
         labelPaketFinal = `${jumlahPaket}x ${paketDipilih.nama}`;
       }
 
-      dataPesanan.push({
+      let btn = document.getElementById("btnKirim");
+      btn.disabled = true;
+      btn.innerText = "Mengirim pesanan...";
+
+      // Push data ke Firebase Realtime Database
+      db.ref("pesanan").push({
         nama: nama,
         paket: labelPaketFinal,
         items: rincianItem,
-        status: "Belum Bayar"
+        status: "Belum Bayar",
+        waktu: Date.now()
+      }).then(() => {
+        btn.disabled = false;
+        btn.innerText = "✅ Kirim Pesanan";
+
+        document.getElementById("nama").value = "";
+        varianMenu.forEach((_, idx) => {
+          document.getElementById(`input-varian-${idx}`).value = 0;
+        });
+        updateInfoKuota();
+
+        if (!isAdmin) {
+          let notif = document.getElementById("notifSukses");
+          notif.style.display = "block";
+          setTimeout(() => { notif.style.display = "none"; }, 4000);
+        }
+      }).catch((err) => {
+        btn.disabled = false;
+        btn.innerText = "✅ Kirim Pesanan";
+        alert("Gagal mengirim pesanan: " + err.message);
       });
-
-      localStorage.setItem("daftarOrder", JSON.stringify(dataPesanan));
-      renderSemua();
-
-      // Reset form
-      document.getElementById("nama").value = "";
-      varianMenu.forEach((_, idx) => {
-        document.getElementById(`input-varian-${idx}`).value = 0;
-      });
-      updateInfoKuota();
-
-      if (!isAdmin) {
-        let notif = document.getElementById("notifSukses");
-        notif.style.display = "block";
-        setTimeout(() => { notif.style.display = "none"; }, 4000);
-      }
     }
 
-    // --- GANTI STATUS LUNAS / BELUM BAYAR ---
-    function gantiStatus(index) {
-      dataPesanan[index].status = (dataPesanan[index].status === "Belum Bayar") ? "Lunas" : "Belum Bayar";
-      localStorage.setItem("daftarOrder", JSON.stringify(dataPesanan));
-      renderSemua();
+    // --- GANTI STATUS LUNAS / BELUM BAYAR DI FIREBASE ---
+    function gantiStatus(idPesanan, statusSekarang) {
+      let statusBaru = (statusSekarang === "Belum Bayar") ? "Lunas" : "Belum Bayar";
+      db.ref("pesanan/" + idPesanan + "/status").set(statusBaru);
     }
 
-    function hapusPesanan(index) {
+    function hapusPesanan(idPesanan) {
       if (confirm("Hapus pesanan ini?")) {
-        dataPesanan.splice(index, 1);
-        localStorage.setItem("daftarOrder", JSON.stringify(dataPesanan));
-        renderSemua();
+        db.ref("pesanan/" + idPesanan).remove();
       }
     }
 
-    // --- RENDER SEMUA TAMPILAN OTOMATIS ---
-    function renderSemua() {
-      // 1. Render Tag Varian & Form Input Varian
+    // --- RENDER FORM & PENGATURAN ---
+    function renderFormDanPengaturan() {
       let tagVarianHTML = "";
       let formVarianHTML = "";
       varianMenu.forEach((v, idx) => {
@@ -527,7 +581,6 @@
       document.getElementById("daftarTagVarian").innerHTML = tagVarianHTML;
       document.getElementById("wadahInputVarian").innerHTML = formVarianHTML;
 
-      // 2. Render Tag Paket & Dropdown Pilihan Paket
       let tagPaketHTML = "";
       let selectPaketHTML = "";
       daftarPaket.forEach((p, idx) => {
@@ -538,13 +591,18 @@
       document.getElementById("daftarTagPaket").innerHTML = tagPaketHTML;
       document.getElementById("pilihPaket").innerHTML = selectPaketHTML;
       updateInfoKuota();
+    }
 
-      // 3. Hitung Total Produksi Dapur per Varian
+    // --- RENDER PESANAN MASUK & TOTAL PRODUKSI DAPUR ---
+    function renderPesananDanDapur() {
       let totalPerVarian = {};
       varianMenu.forEach(v => totalPerVarian[v] = 0);
 
       let listPesananHTML = "";
-      dataPesanan.forEach((order, idx) => {
+      let keys = Object.keys(dataPesanan);
+
+      keys.forEach((id) => {
+        let order = dataPesanan[id];
         let teksRincian = [];
         for (let namaVarian in order.items) {
           let jml = order.items[namaVarian];
@@ -558,17 +616,16 @@
             <b>${order.nama}</b> <small style="color:#64748b;">(${order.paket})</small><br>
             <div style="margin-top:4px;">${teksRincian.join(" • ")}</div>
             <div class="baris-aksi-list">
-              <span class="badge-status ${kelasBadge}" onclick="gantiStatus(${idx})" title="Klik untuk ubah status">
+              <span class="badge-status ${kelasBadge}" onclick="gantiStatus('${id}', '${order.status}')" title="Klik untuk ubah status">
                 ${order.status} ↻
               </span>
-              <button class="tombol-hapus" onclick="hapusPesanan(${idx})">Hapus</button>
+              <button class="tombol-hapus" onclick="hapusPesanan('${id}')">Hapus</button>
             </div>
           </li>`;
       });
 
       document.getElementById("daftarPesanan").innerHTML = listPesananHTML || "<p style='color:#94a3b8; font-size:13px;'>Belum ada pesanan masuk.</p>";
 
-      // 4. Render Kotak Total Produksi Dapur
       let totalDapurHTML = "";
       for (let namaVarian in totalPerVarian) {
         totalDapurHTML += `
