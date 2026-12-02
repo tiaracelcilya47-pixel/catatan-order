@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catat Order</title>
+  <title>Catat Order Bundling</title>
 
   <style>
     body {
@@ -41,18 +41,19 @@
 
     .kartu {
       background: white;
-      padding: 20px;
+      padding: 18px;
       border-radius: 14px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     h3 {
       margin-top: 0;
-      font-size: 16px;
+      font-size: 15px;
       color: #1e293b;
       border-bottom: 2px solid #f1f5f9;
       padding-bottom: 8px;
+      margin-bottom: 12px;
     }
 
     label {
@@ -63,32 +64,76 @@
       color: #475569;
     }
 
-    input {
+    input, select {
       width: 100%;
       padding: 10px 12px;
       border: 1.5px solid #cbd5e1;
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14px;
       box-sizing: border-box;
       margin-bottom: 12px;
+      background: white;
     }
 
-    input:focus {
+    input:focus, select:focus {
       outline: none;
       border-color: #ea580c;
     }
 
+    /* Baris input tambah menu/paket di Admin */
+    .baris-tambah {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .baris-tambah input {
+      margin-bottom: 0;
+    }
+
+    .tombol-kecil {
+      width: auto;
+      padding: 8px 14px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    /* Tag/Chip daftar menu & paket di Admin */
+    .wadah-tag {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-item {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-hapus {
+      color: #ef4444;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Grid otomatis menyesuaikan jumlah varian */
     .grid-total {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 8px;
       text-align: center;
     }
 
     .kotak-angka {
       background: #fff7ed;
       border: 1px solid #fed7aa;
-      padding: 12px 5px;
+      padding: 10px 5px;
       border-radius: 10px;
     }
 
@@ -100,8 +145,43 @@
     }
 
     .kotak-angka b {
-      font-size: 24px;
+      font-size: 22px;
       color: #ea580c;
+    }
+
+    /* Baris pilihan varian di form */
+    .baris-varian {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .baris-varian span {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .baris-varian input {
+      width: 75px;
+      margin-bottom: 0;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .info-kuota {
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-align: center;
     }
 
     button {
@@ -116,14 +196,6 @@
       cursor: pointer;
     }
 
-    .tombol-hapus {
-      width: auto;
-      background-color: #ef4444;
-      font-size: 12px;
-      padding: 5px 10px;
-      margin-top: 6px;
-    }
-
     ul {
       list-style: none;
       padding: 0;
@@ -133,13 +205,47 @@
     li {
       background: #f8fafc;
       border-left: 4px solid #ea580c;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 8px;
       font-size: 14px;
     }
 
-    /* Kotak sukses untuk pembeli */
+    .baris-aksi-list {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    /* Badge Status Pembayaran (Hanya Lunas & Belum Bayar) */
+    .badge-status {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .status-belum {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .status-lunas {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .tombol-hapus {
+      width: auto;
+      background-color: #ef4444;
+      font-size: 12px;
+      padding: 4px 10px;
+    }
+
     .pesan-sukses {
       display: none;
       background: #dcfce7;
@@ -165,52 +271,57 @@
       <button class="tombol-admin" id="btnMode" onclick="toggleAdmin()">🔒 Mode Admin</button>
     </div>
 
-    <!-- KARTU 1: KHUSUS ADMIN (TOTAL PRODUKSI DAPUR) -->
-    <div class="kartu khusus-admin" id="panelDapur">
+    <!-- KARTU 1: KHUSUS ADMIN (TOTAL PRODUKSI DAPUR OTOMATIS) -->
+    <div class="kartu khusus-admin">
       <h3>🔥 Total Bikin (Dapur Admin)</h3>
-      <div class="grid-total">
-        <div class="kotak-angka">
-          <span>Risol Ayam</span>
-          <b id="totalAyam">0</b>
-        </div>
-        <div class="kotak-angka">
-          <span>Risol Mayo</span>
-          <b id="totalMayo">0</b>
-        </div>
-        <div class="kotak-angka">
-          <span>Dimsum</span>
-          <b id="totalDimsum">0</b>
-        </div>
-      </div>
+      <div class="grid-total" id="wadahTotalDapur"></div>
     </div>
 
-    <!-- KARTU 2: FORM PESANAN (PEMBELI & ADMIN) -->
+    <!-- KARTU 2: KHUSUS ADMIN (KELOLA VARIAN & PAKET) -->
+    <div class="kartu khusus-admin">
+      <h3>⚙️ Kelola Varian & Paket</h3>
+      
+      <label>Tambah Varian Menu Baru</label>
+      <div class="baris-tambah">
+        <input type="text" id="inputVarianBaru" placeholder="Misal: Tahu Walik">
+        <button class="tombol-kecil" onclick="tambahVarian()">+ Varian</button>
+      </div>
+      <div class="wadah-tag" id="daftarTagVarian" style="margin-bottom: 15px;"></div>
+
+      <label>Tambah Jenis Paket Bundling</label>
+      <div class="baris-tambah">
+        <input type="text" id="inputNamaPaket" placeholder="Nama (Misal: Bundling 5)">
+        <input type="number" id="inputIsiPaket" placeholder="Isi (5)" min="1" style="width: 85px;">
+        <button class="tombol-kecil" onclick="tambahPaket()">+ Paket</button>
+      </div>
+      <div class="wadah-tag" id="daftarTagPaket"></div>
+    </div>
+
+    <!-- KARTU 3: FORM PEMESANAN (PEMBELI & ADMIN) -->
     <div class="kartu">
       <h3 id="judulForm">🛒 Form Pemesanan</h3>
       
       <label>Nama Pembeli</label>
       <input type="text" id="nama" placeholder="Masukkan nama kamu...">
 
-      <label>Risol Ayam</label>
-      <input type="number" id="ayam" value="0" min="0">
+      <label>Pilih Jenis Paket</label>
+      <select id="pilihPaket" onchange="updateInfoKuota()"></select>
 
-      <label>Risol Mayo</label>
-      <input type="number" id="mayo" value="0" min="0">
+      <div class="info-kuota" id="infoKuota">Pilih rincian item di bawah</div>
 
-      <label>Dimsum</label>
-      <input type="number" id="dimsum" value="0" min="0">
+      <label>Rincian Varian</label>
+      <div id="wadahInputVarian"></div>
 
       <button onclick="simpanPesanan()">✅ Kirim Pesanan</button>
 
-      <!-- Notifikasi saat pembeli selesai pesan -->
       <div class="pesan-sukses" id="notifSukses">
         🎉 <b>Pesanan berhasil dicatat!</b><br>
         Terima kasih sudah memesan.
       </div>
     </div>
 
-    <!-- KARTU 3: KHUSUS ADMIN (DAFTAR PEMBELI) -->
-    <div class="kartu khusus-admin" id="panelDaftar">
+    <!-- KARTU 4: KHUSUS ADMIN (DAFTAR PESANAN MASUK) -->
+    <div class="kartu khusus-admin">
       <h3>📋 Daftar Pesanan Masuk</h3>
       <ul id="daftarPesanan"></ul>
     </div>
@@ -220,11 +331,16 @@
     const PIN_ADMIN = "1234";
     let isAdmin = false;
 
-    // Ambil data pesanan dari memori browser (kalau kosong, buat array baru [])
+    // 1. DATA TERSIMPAN (Varian, Paket, dan Pesanan)
+    let varianMenu = JSON.parse(localStorage.getItem("dataVarian")) || ["Risol Ayam", "Risol Mayo", "Dimsum"];
+    let daftarPaket = JSON.parse(localStorage.getItem("dataPaket")) || [
+      { nama: "Bundling 3", isi: 3 },
+      { nama: "Satuan / Bebas", isi: 0 } // isi 0 artinya bebas jumlahnya
+    ];
     let dataPesanan = JSON.parse(localStorage.getItem("daftarOrder")) || [];
 
-    // Jalankan tampilan awal saat web pertama kali dibuka
-    renderData();
+    // Render seluruh komponen saat web dibuka
+    renderSemua();
 
     function toggleAdmin() {
       if (!isAdmin) {
@@ -255,42 +371,112 @@
       }
     }
 
-    function simpanPesanan() {
-      let nama = document.getElementById("nama").value.trim();
-      let jmlAyam = Number(document.getElementById("ayam").value);
-      let jmlMayo = Number(document.getElementById("mayo").value);
-      let jmlDimsum = Number(document.getElementById("dimsum").value);
+    // --- KELOLA VARIAN MENU ---
+    function tambahVarian() {
+      let namaBaru = document.getElementById("inputVarianBaru").value.trim();
+      if (!namaBaru) return alert("Ketik nama varian baru dulu!");
+      if (varianMenu.includes(namaBaru)) return alert("Varian ini sudah ada!");
 
-      if (nama === "") {
-        alert("Nama pembeli diisi dulu ya!");
-        return;
-      }
-      if (jmlAyam + jmlMayo + jmlDimsum === 0) {
-        alert("Pilih minimal 1 item dulu ya!");
-        return;
-      }
+      varianMenu.push(namaBaru);
+      localStorage.setItem("dataVarian", JSON.stringify(varianMenu));
+      document.getElementById("inputVarianBaru").value = "";
+      renderSemua();
+    }
 
-      // 1. Masukkan pesanan baru ke dalam array dataPesanan
-      dataPesanan.push({
-        nama: nama,
-        ayam: jmlAyam,
-        mayo: jmlMayo,
-        dimsum: jmlDimsum
+    function hapusVarian(index) {
+      if (varianMenu.length <= 1) return alert("Minimal harus ada 1 varian menu!");
+      if (confirm(`Hapus varian "${varianMenu[index]}"?`)) {
+        varianMenu.splice(index, 1);
+        localStorage.setItem("dataVarian", JSON.stringify(varianMenu));
+        renderSemua();
+      }
+    }
+
+    // --- KELOLA JENIS PAKET ---
+    function tambahPaket() {
+      let namaPaket = document.getElementById("inputNamaPaket").value.trim();
+      let isiPaket = Number(document.getElementById("inputIsiPaket").value);
+      if (!namaPaket) return alert("Ketik nama paket dulu!");
+
+      daftarPaket.push({ nama: namaPaket, isi: isiPaket });
+      localStorage.setItem("dataPaket", JSON.stringify(daftarPaket));
+      document.getElementById("inputNamaPaket").value = "";
+      document.getElementById("inputIsiPaket").value = "";
+      renderSemua();
+    }
+
+    function hapusPaket(index) {
+      if (daftarPaket.length <= 1) return alert("Minimal harus ada 1 jenis paket!");
+      if (confirm(`Hapus paket "${daftarPaket[index].nama}"?`)) {
+        daftarPaket.splice(index, 1);
+        localStorage.setItem("dataPaket", JSON.stringify(daftarPaket));
+        renderSemua();
+      }
+    }
+
+    // --- UPDATE INFO KUOTA PAKET DI FORM ---
+    function updateInfoKuota() {
+      let indexPaket = document.getElementById("pilihPaket").value;
+      let paketDipilih = daftarPaket[indexPaket];
+      let infoBox = document.getElementById("infoKuota");
+
+      // Hitung total angka yang sedang diketik pembeli
+      let totalKetik = 0;
+      varianMenu.forEach((_, idx) => {
+        totalKetik += Number(document.getElementById(`input-varian-${idx}`).value || 0);
       });
 
-      // 2. Simpan ke localStorage agar tidak hilang walau halaman di-refresh
+      if (paketDipilih.isi > 0) {
+        infoBox.innerText = `Syarat ${paketDipilih.nama}: Pilih pas ${paketDipilih.isi} item (Terpilih: ${totalKetik} / ${paketDipilih.isi})`;
+      } else {
+        infoBox.innerText = `Paket Bebas (Terpilih: ${totalKetik} item)`;
+      }
+    }
+
+    // --- SIMPAN PESANAN ---
+    function simpanPesanan() {
+      let nama = document.getElementById("nama").value.trim();
+      if (!nama) return alert("Nama pembeli diisi dulu ya!");
+
+      let indexPaket = document.getElementById("pilihPaket").value;
+      let paketDipilih = daftarPaket[indexPaket];
+
+      // Kumpulkan jumlah per varian ke dalam objek { "Risol Ayam": 2, ... }
+      let rincianItem = {};
+      let totalItem = 0;
+
+      varianMenu.forEach((namaVarian, idx) => {
+        let jml = Number(document.getElementById(`input-varian-${idx}`).value || 0);
+        if (jml > 0) {
+          rincianItem[namaVarian] = jml;
+          totalItem += jml;
+        }
+      });
+
+      if (totalItem === 0) return alert("Pilih minimal 1 item dulu ya!");
+
+      // Cek apakah jumlah item sudah sesuai syarat paket
+      if (paketDipilih.isi > 0 && totalItem !== paketDipilih.isi) {
+        return alert(`Untuk ${paketDipilih.nama}, total item harus pas ${paketDipilih.isi} pcs! (Kamu baru pilih ${totalItem} pcs)`);
+      }
+
+      dataPesanan.push({
+        nama: nama,
+        paket: paketDipilih.nama,
+        items: rincianItem,
+        status: "Belum Bayar"
+      });
+
       localStorage.setItem("daftarOrder", JSON.stringify(dataPesanan));
+      renderSemua();
 
-      // 3. Perbarui angka total & daftar di layar
-      renderData();
-
-      // 4. Reset form
+      // Reset form
       document.getElementById("nama").value = "";
-      document.getElementById("ayam").value = 0;
-      document.getElementById("mayo").value = 0;
-      document.getElementById("dimsum").value = 0;
+      varianMenu.forEach((_, idx) => {
+        document.getElementById(`input-varian-${idx}`).value = 0;
+      });
+      updateInfoKuota();
 
-      // 5. Jika mode pembeli, tampilkan pesan sukses hijau
       if (!isAdmin) {
         let notif = document.getElementById("notifSukses");
         notif.style.display = "block";
@@ -298,39 +484,89 @@
       }
     }
 
+    // --- GANTI STATUS LUNAS / BELUM BAYAR ---
+    function gantiStatus(index) {
+      dataPesanan[index].status = (dataPesanan[index].status === "Belum Bayar") ? "Lunas" : "Belum Bayar";
+      localStorage.setItem("daftarOrder", JSON.stringify(dataPesanan));
+      renderSemua();
+    }
+
     function hapusPesanan(index) {
       if (confirm("Hapus pesanan ini?")) {
         dataPesanan.splice(index, 1);
         localStorage.setItem("daftarOrder", JSON.stringify(dataPesanan));
-        renderData();
+        renderSemua();
       }
     }
 
-    function renderData() {
-      let sumAyam = 0;
-      let sumMayo = 0;
-      let sumDimsum = 0;
-      let wadahList = document.getElementById("daftarPesanan");
-      wadahList.innerHTML = "";
+    // --- RENDER SEMUA TAMPILAN OTOMATIS ---
+    function renderSemua() {
+      // 1. Render Tag Varian & Form Input Varian
+      let tagVarianHTML = "";
+      let formVarianHTML = "";
+      varianMenu.forEach((v, idx) => {
+        tagVarianHTML += `<span class="tag-item">${v} <span class="tag-hapus" onclick="hapusVarian(${idx})">×</span></span>`;
+        formVarianHTML += `
+          <div class="baris-varian">
+            <span>${v}</span>
+            <input type="number" id="input-varian-${idx}" value="0" min="0" oninput="updateInfoKuota()">
+          </div>`;
+      });
+      document.getElementById("daftarTagVarian").innerHTML = tagVarianHTML;
+      document.getElementById("wadahInputVarian").innerHTML = formVarianHTML;
 
-      // Hitung ulang total dari semua data yang tersimpan
-      dataPesanan.forEach((item, index) => {
-        sumAyam += item.ayam;
-        sumMayo += item.mayo;
-        sumDimsum += item.dimsum;
+      // 2. Render Tag Paket & Dropdown Pilihan Paket
+      let tagPaketHTML = "";
+      let selectPaketHTML = "";
+      daftarPaket.forEach((p, idx) => {
+        let labelIsi = p.isi > 0 ? `${p.isi} item` : "Bebas";
+        tagPaketHTML += `<span class="tag-item">${p.nama} (${labelIsi}) <span class="tag-hapus" onclick="hapusPaket(${idx})">×</span></span>`;
+        selectPaketHTML += `<option value="${idx}">${p.nama} (${labelIsi})</option>`;
+      });
+      document.getElementById("daftarTagPaket").innerHTML = tagPaketHTML;
+      document.getElementById("pilihPaket").innerHTML = selectPaketHTML;
+      updateInfoKuota();
 
-        let li = document.createElement("li");
-        li.innerHTML = `
-          <b>${item.nama}</b><br>
-          Ayam: ${item.ayam} | Mayo: ${item.mayo} | Dimsum: ${item.dimsum}<br>
-          <button class="tombol-hapus" onclick="hapusPesanan(${index})">Hapus</button>
-        `;
-        wadahList.appendChild(li);
+      // 3. Hitung Total Produksi Dapur per Varian
+      let totalPerVarian = {};
+      varianMenu.forEach(v => totalPerVarian[v] = 0);
+
+      let listPesananHTML = "";
+      dataPesanan.forEach((order, idx) => {
+        let teksRincian = [];
+        for (let namaVarian in order.items) {
+          let jml = order.items[namaVarian];
+          teksRincian.push(`${namaVarian}: <b>${jml}</b>`);
+          // Tambahkan ke total dapur
+          totalPerVarian[namaVarian] = (totalPerVarian[namaVarian] || 0) + jml;
+        }
+
+        let kelasBadge = order.status === "Lunas" ? "status-lunas" : "status-belum";
+        listPesananHTML += `
+          <li>
+            <b>${order.nama}</b> <small style="color:#64748b;">(${order.paket})</small><br>
+            <div style="margin-top:4px;">${teksRincian.join(" • ")}</div>
+            <div class="baris-aksi-list">
+              <span class="badge-status ${kelasBadge}" onclick="gantiStatus(${idx})" title="Klik untuk ubah status">
+                ${order.status} ↻
+              </span>
+              <button class="tombol-hapus" onclick="hapusPesanan(${idx})">Hapus</button>
+            </div>
+          </li>`;
       });
 
-      document.getElementById("totalAyam").innerText = sumAyam;
-      document.getElementById("totalMayo").innerText = sumMayo;
-      document.getElementById("totalDimsum").innerText = sumDimsum;
+      document.getElementById("daftarPesanan").innerHTML = listPesananHTML || "<p style='color:#94a3b8; font-size:13px;'>Belum ada pesanan masuk.</p>";
+
+      // 4. Render Kotak Total Produksi Dapur
+      let totalDapurHTML = "";
+      for (let namaVarian in totalPerVarian) {
+        totalDapurHTML += `
+          <div class="kotak-angka">
+            <span>${namaVarian}</span>
+            <b>${totalPerVarian[namaVarian]}</b>
+          </div>`;
+      }
+      document.getElementById("wadahTotalDapur").innerHTML = totalDapurHTML;
     }
   </script>
 
