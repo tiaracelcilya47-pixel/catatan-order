@@ -3,35 +3,184 @@
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Catat Order</title>
+
+  <!-- BAGIAN CSS (DESAIN & WARNA) -->
+  <style>
+    /* 1. Mengatur font dan warna latar belakang halaman */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f9;
+      color: #333;
+      margin: 0;
+      padding: 15px;
+    }
+
+    /* 2. Membatasi lebar agar pas di layar HP maupun Laptop */
+    .wadah {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* 3. Membuat kotak putih (Card) dengan bayangan halus */
+    .kartu {
+      background: white;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #ea580c; /* Warna oranye hangat khas kuliner */
+      font-size: 20px;
+      text-align: center;
+    }
+
+    h3 {
+      margin-top: 0;
+      font-size: 16px;
+      color: #1e293b;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 8px;
+    }
+
+    /* 4. Mempercantik kotak input */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #475569;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      box-sizing: border-box; /* Agar lebar input tidak meluber keluar kartu */
+      margin-bottom: 12px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #ea580c;
+    }
+
+    /* 5. Grid 3 kolom untuk angka Total Produksi Dapur */
+    .grid-total {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+
+    .kotak-angka {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      padding: 12px 5px;
+      border-radius: 10px;
+    }
+
+    .kotak-angka span {
+      display: block;
+      font-size: 12px;
+      color: #9a3412;
+      margin-bottom: 4px;
+    }
+
+    .kotak-angka b {
+      font-size: 24px;
+      color: #ea580c;
+    }
+
+    /* 6. Desain Tombol Simpan */
+    button {
+      width: 100%;
+      background-color: #ea580c;
+      color: white;
+      border: none;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:active {
+      background-color: #c2410c;
+    }
+
+    /* 7. Desain Daftar Pembeli */
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li {
+      background: #f8fafc;
+      border-left: 4px solid #ea580c;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+  </style>
 </head>
 <body>
 
-  <h2>Input Pesanan Bundling</h2>
-  
-  <label>Nama Pembeli:</label><br>
-  <input type="text" id="nama" placeholder="Ketik nama..."><br><br>
+  <div class="wadah">
+    <h2>🥟 Rekap Order Bundling</h2>
 
-  <label>Risol Ayam:</label><br>
-  <input type="number" id="ayam" value="0" min="0"><br><br>
+    <!-- KARTU 1: TOTAL PRODUKSI DAPUR -->
+    <div class="kartu">
+      <h3>🔥 Total Bikin (Dapur)</h3>
+      <div class="grid-total">
+        <div class="kotak-angka">
+          <span>Risol Ayam</span>
+          <b id="totalAyam">0</b>
+        </div>
+        <div class="kotak-angka">
+          <span>Risol Mayo</span>
+          <b id="totalMayo">0</b>
+        </div>
+        <div class="kotak-angka">
+          <span>Dimsum</span>
+          <b id="totalDimsum">0</b>
+        </div>
+      </div>
+    </div>
 
-  <label>Risol Mayo:</label><br>
-  <input type="number" id="mayo" value="0" min="0"><br><br>
+    <!-- KARTU 2: FORM INPUT PESANAN -->
+    <div class="kartu">
+      <h3>📝 Catat Pesanan Baru</h3>
+      
+      <label>Nama Pembeli</label>
+      <input type="text" id="nama" placeholder="Contoh: Budi">
 
-  <label>Dimsum:</label><br>
-  <input type="number" id="dimsum" value="0" min="0"><br><br>
+      <label>Risol Ayam</label>
+      <input type="number" id="ayam" value="0" min="0">
 
-  <button onclick="tambahPesanan()">Simpan Pesanan</button>
+      <label>Risol Mayo</label>
+      <input type="number" id="mayo" value="0" min="0">
 
-  <hr>
+      <label>Dimsum</label>
+      <input type="number" id="dimsum" value="0" min="0">
 
-  <h3>Total Produksi Dapur:</h3>
-  <p>Total Risol Ayam: <b id="totalAyam">0</b></p>
-  <p>Total Risol Mayo: <b id="totalMayo">0</b></p>
-  <p>Total Dimsum: <b id="totalDimsum">0</b></p>
+      <button onclick="tambahPesanan()">+ Simpan Pesanan</button>
+    </div>
 
-  <h3>Daftar Pembeli:</h3>
-  <ul id="daftarPesanan"></ul>
+    <!-- KARTU 3: DAFTAR PEMBELI -->
+    <div class="kartu">
+      <h3>📋 Daftar Pembeli</h3>
+      <ul id="daftarPesanan"></ul>
+    </div>
+  </div>
 
+  <!-- BAGIAN JAVASCRIPT -->
   <script>
     let sumAyam = 0;
     let sumMayo = 0;
@@ -39,6 +188,11 @@
 
     function tambahPesanan() {
       let nama = document.getElementById("nama").value;
+      if (nama === "") {
+        alert("Nama pembeli diisi dulu ya!");
+        return;
+      }
+
       let jmlAyam = Number(document.getElementById("ayam").value);
       let jmlMayo = Number(document.getElementById("mayo").value);
       let jmlDimsum = Number(document.getElementById("dimsum").value);
@@ -52,7 +206,7 @@
       document.getElementById("totalDimsum").innerText = sumDimsum;
 
       let listBaru = document.createElement("li");
-      listBaru.innerText = nama + " -> Ayam: " + jmlAyam + ", Mayo: " + jmlMayo + ", Dimsum: " + jmlDimsum;
+      listBaru.innerHTML = "<b>" + nama + "</b><br>Ayam: " + jmlAyam + " | Mayo: " + jmlMayo + " | Dimsum: " + jmlDimsum;
       document.getElementById("daftarPesanan").appendChild(listBaru);
 
       document.getElementById("nama").value = "";
